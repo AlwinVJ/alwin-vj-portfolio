@@ -19,6 +19,6 @@ export const documentationList: DocumentationItem[] = [
     title: 'DSA with Python',
     topics:
       'Arrays, Linked Lists, Stacks, Queues, Hash Tables, Trees, Graphs, Sorting Algorithms, Searching Algorithms',
-    url: 'https://vercel.com/alwii/interactive-python-dsa',
+    url: 'https://interactive-python-dsa.vercel.app/',
   },
 ];
