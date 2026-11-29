@@ -14,8 +14,21 @@ import walk3Left from './assets/robot-walk3-left.png';
 import walk4Right from './assets/robot-walk4-right.png';
 import walk4Left from './assets/robot-walk4-left.png';
 
+// Ordered walk cycle frame sequences
 const RIGHT_FRAMES = [walk1Right, walk2Right, walk3Right, walk4Right];
 const LEFT_FRAMES = [walk1Left, walk2Left, walk3Left, walk4Left];
+
+// Formal animation state definition
+export enum AvatarState {
+  IDLE_FRONT = 'IDLE_FRONT',
+  WALKING_RIGHT = 'WALKING_RIGHT',
+  WALKING_LEFT = 'WALKING_LEFT',
+}
+
+// Inactivity threshold to transition from walking to standing still
+const INACTIVITY_THRESHOLD_MS = 150;
+// Scroll distance required to advance 1 walk-cycle frame (smooth 4-frame gait)
+const PX_PER_WALK_STEP = 24;
 
 export const RobotAvatar: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -23,29 +36,33 @@ export const RobotAvatar: React.FC = () => {
   const shadowRef = useRef<HTMLDivElement>(null);
 
   const stateRef = useRef({
+    currentState: AvatarState.IDLE_FRONT,
     currentX: 24,
     targetX: 24,
-    direction: 'right' as 'right' | 'left',
-    isWalking: false,
     walkFrameIndex: 0,
     accumulatedDistance: 0,
     lastScrollY: 0,
-    stopTimeout: null as number | null,
+    lastRenderedSrc: '',
+    lastShadowKey: '',
+    stopTimer: null as number | null,
     rafId: null as number | null,
     prefersReducedMotion: false,
   });
 
   useEffect(() => {
-    // 1. Check prefers-reduced-motion
+    // 1. Accessibility: Check prefers-reduced-motion
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     stateRef.current.prefersReducedMotion = mediaQuery.matches;
 
     const handleMotionChange = (e: MediaQueryListEvent) => {
       stateRef.current.prefersReducedMotion = e.matches;
+      if (e.matches) {
+        setAvatarState(AvatarState.IDLE_FRONT);
+      }
     };
     mediaQuery.addEventListener('change', handleMotionChange);
 
-    // 2. Preload all frame images for instant switching without lag
+    // 2. Preload all animation frames into browser cache for instant synchronous frame swaps
     const allImages = [
       frontFacingImg,
       idleRight,
@@ -72,37 +89,85 @@ export const RobotAvatar: React.FC = () => {
       return { margin, maxTravel };
     };
 
-    const updateFrameImage = () => {
+    /**
+     * Synchronously applies the correct sprite asset and shadow geometry based on the
+     * active state and current walkFrameIndex.
+     */
+    const applyFrameVisuals = () => {
+      const state = stateRef.current;
       if (!imgRef.current) return;
-      const { isWalking, direction, walkFrameIndex } = stateRef.current;
 
-      let src: string;
-      if (!isWalking) {
-        // Face the user directly (front-facing) whenever standing still
-        src = frontFacingImg;
-      } else {
-        // Directional side-facing frame while actively walking
-        src = direction === 'right' ? RIGHT_FRAMES[walkFrameIndex] : LEFT_FRAMES[walkFrameIndex];
+      let targetSrc: string;
+      let isLifted = false;
+
+      switch (state.currentState) {
+        case AvatarState.IDLE_FRONT:
+          targetSrc = frontFacingImg;
+          isLifted = false;
+          break;
+        case AvatarState.WALKING_RIGHT:
+          targetSrc = RIGHT_FRAMES[state.walkFrameIndex];
+          isLifted = state.walkFrameIndex === 1 || state.walkFrameIndex === 3;
+          break;
+        case AvatarState.WALKING_LEFT:
+          targetSrc = LEFT_FRAMES[state.walkFrameIndex];
+          isLifted = state.walkFrameIndex === 1 || state.walkFrameIndex === 3;
+          break;
       }
 
-      if (imgRef.current.src !== src && !imgRef.current.src.endsWith(src)) {
-        imgRef.current.src = src;
+      // Update image source only when it changes
+      if (state.lastRenderedSrc !== targetSrc) {
+        state.lastRenderedSrc = targetSrc;
+        imgRef.current.src = targetSrc;
       }
 
+      // Expose state attributes on DOM for inspection and test verification
+      if (wrapperRef.current) {
+        wrapperRef.current.dataset.avatarState = state.currentState;
+        wrapperRef.current.dataset.walkFrame = String(state.walkFrameIndex);
+      }
+
+      // Update shadow scale and opacity
       if (shadowRef.current) {
-        const isLifted = isWalking && (walkFrameIndex === 1 || walkFrameIndex === 3);
-        shadowRef.current.style.transform = isLifted
-          ? 'translateX(-50%) scale(0.85)'
-          : 'translateX(-50%) scale(1)';
-        shadowRef.current.style.opacity = isLifted ? '0.7' : '1';
+        const shadowKey = `${state.currentState}_${isLifted}`;
+        if (state.lastShadowKey !== shadowKey) {
+          state.lastShadowKey = shadowKey;
+          shadowRef.current.style.transform = isLifted
+            ? 'translateX(-50%) scale(0.85)'
+            : 'translateX(-50%) scale(1)';
+          shadowRef.current.style.opacity = isLifted ? '0.7' : '1';
+        }
       }
     };
 
+    /**
+     * Deterministic State Machine Transition Function
+     */
+    const setAvatarState = (newState: AvatarState) => {
+      const state = stateRef.current;
+      if (state.currentState === newState) return;
+
+      const prevState = state.currentState;
+      state.currentState = newState;
+
+      // When starting a new walk cycle from IDLE_FRONT, always start on Contact Frame 0
+      if (prevState === AvatarState.IDLE_FRONT && newState !== AvatarState.IDLE_FRONT) {
+        state.walkFrameIndex = 0;
+        state.accumulatedDistance = 0;
+      }
+
+      // Immediately apply the new sprite so there is ZERO delay, flash, or intermediate frame
+      applyFrameVisuals();
+    };
+
+    /**
+     * RequestAnimationFrame render loop: updates smooth horizontal translation and walk bobbing.
+     */
     const renderTick = () => {
       const state = stateRef.current;
 
       if (!state.prefersReducedMotion && wrapperRef.current) {
-        // Smoothly interpolate currentX toward targetX
+        // Interpolate horizontal position toward targetX
         const dx = state.targetX - state.currentX;
         if (Math.abs(dx) > 0.1) {
           state.currentX += dx * 0.28;
@@ -110,18 +175,21 @@ export const RobotAvatar: React.FC = () => {
           state.currentX = state.targetX;
         }
 
-        // Bobbing bounce during walk
-        const isLifted = state.isWalking && (state.walkFrameIndex === 1 || state.walkFrameIndex === 3);
+        // Bobbing bounce only during active walking passing frames
+        const isWalking = state.currentState !== AvatarState.IDLE_FRONT;
+        const isLifted = isWalking && (state.walkFrameIndex === 1 || state.walkFrameIndex === 3);
         const bounceY = isLifted ? -3.5 : 0;
 
         wrapperRef.current.style.transform = `translate3d(${state.currentX.toFixed(1)}px, ${bounceY}px, 0)`;
       }
 
-      updateFrameImage();
+      applyFrameVisuals();
 
-      // Continue animation loop if still moving or walking
+      // Continue animation loop if still moving or in an active walking state
       const isMoving = Math.abs(state.targetX - state.currentX) > 0.1;
-      if (isMoving || state.isWalking) {
+      const isWalking = state.currentState !== AvatarState.IDLE_FRONT;
+
+      if (isMoving || isWalking) {
         state.rafId = requestAnimationFrame(renderTick);
       } else {
         state.rafId = null;
@@ -134,6 +202,22 @@ export const RobotAvatar: React.FC = () => {
       }
     };
 
+    /**
+     * Inactivity callback: triggered when user stops scrolling.
+     */
+    const onScrollStop = () => {
+      const state = stateRef.current;
+      state.stopTimer = null;
+
+      // Snap currentX to targetX so there is no residual sliding in front pose
+      state.currentX = state.targetX;
+      setAvatarState(AvatarState.IDLE_FRONT);
+      scheduleTick();
+    };
+
+    /**
+     * Main scroll event listener: immediately calculates direction delta and updates state.
+     */
     const handleScroll = () => {
       const state = stateRef.current;
       const doc = document.documentElement;
@@ -142,44 +226,51 @@ export const RobotAvatar: React.FC = () => {
       const progress = scrollableHeight > 0 ? Math.max(0, Math.min(1, currentScrollY / scrollableHeight)) : 0;
 
       const deltaY = currentScrollY - state.lastScrollY;
-
-      // Update direction if scrolled by more than threshold
-      if (deltaY > 1.2) {
-        state.direction = 'right';
-      } else if (deltaY < -1.2) {
-        state.direction = 'left';
-      }
-
-      // Step walk frame based on scroll distance delta
-      const absDelta = Math.abs(deltaY);
-      if (absDelta > 0.8) {
-        state.isWalking = true;
-        state.accumulatedDistance += absDelta;
-        const pxPerStep = 24; // Smooth walk step every 24px of scroll
-        if (state.accumulatedDistance >= pxPerStep) {
-          const steps = Math.floor(state.accumulatedDistance / pxPerStep);
-          state.walkFrameIndex = (state.walkFrameIndex + steps) % 4;
-          state.accumulatedDistance %= pxPerStep;
-        }
-
-        // Reset stationary timeout
-        if (state.stopTimeout !== null) {
-          clearTimeout(state.stopTimeout);
-        }
-        state.stopTimeout = window.setTimeout(() => {
-          state.isWalking = false;
-          state.stopTimeout = null;
-          updateFrameImage();
-          scheduleTick();
-        }, 120);
-      }
-
       state.lastScrollY = currentScrollY;
 
-      // Calculate horizontal target position
+      // Ignore micro-jitter / zero delta
+      if (Math.abs(deltaY) < 0.2) {
+        return;
+      }
+
+      // If motion is reduced, keep in IDLE_FRONT
+      if (state.prefersReducedMotion) {
+        return;
+      }
+
+      // 1. Determine direction and transition state immediately
+      if (deltaY > 0) {
+        // Scrolling down: transition to WALKING_RIGHT
+        if (state.currentState !== AvatarState.WALKING_RIGHT) {
+          setAvatarState(AvatarState.WALKING_RIGHT);
+        }
+      } else {
+        // Scrolling up: transition to WALKING_LEFT
+        if (state.currentState !== AvatarState.WALKING_LEFT) {
+          setAvatarState(AvatarState.WALKING_LEFT);
+        }
+      }
+
+      // 2. Advance walk cycle frame based on actual scroll distance
+      const absDelta = Math.abs(deltaY);
+      state.accumulatedDistance += absDelta;
+      if (state.accumulatedDistance >= PX_PER_WALK_STEP) {
+        const steps = Math.floor(state.accumulatedDistance / PX_PER_WALK_STEP);
+        state.walkFrameIndex = (state.walkFrameIndex + steps) % 4;
+        state.accumulatedDistance %= PX_PER_WALK_STEP;
+      }
+
+      // 3. Update target horizontal position
       const { margin, maxTravel } = getLayoutMetrics();
       state.targetX = margin + progress * maxTravel;
 
+      // 4. Reset inactivity timer
+      if (state.stopTimer !== null) {
+        clearTimeout(state.stopTimer);
+      }
+      state.stopTimer = window.setTimeout(onScrollStop, INACTIVITY_THRESHOLD_MS);
+
+      // 5. Schedule render tick
       scheduleTick();
     };
 
@@ -197,10 +288,11 @@ export const RobotAvatar: React.FC = () => {
       if (wrapperRef.current) {
         wrapperRef.current.style.transform = `translate3d(${state.currentX.toFixed(1)}px, 0px, 0)`;
       }
+      applyFrameVisuals();
       scheduleTick();
     };
 
-    // Initialize initial position
+    // Initialize initial position on mount
     const doc = document.documentElement;
     const initialScrollable = doc.scrollHeight - window.innerHeight;
     const initialScrollY = window.scrollY || window.pageYOffset || 0;
@@ -209,11 +301,12 @@ export const RobotAvatar: React.FC = () => {
     stateRef.current.currentX = margin + initialProgress * maxTravel;
     stateRef.current.targetX = stateRef.current.currentX;
     stateRef.current.lastScrollY = initialScrollY;
+    stateRef.current.currentState = AvatarState.IDLE_FRONT;
 
     if (wrapperRef.current) {
       wrapperRef.current.style.transform = `translate3d(${stateRef.current.currentX.toFixed(1)}px, 0px, 0)`;
     }
-    updateFrameImage();
+    applyFrameVisuals();
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
@@ -222,8 +315,8 @@ export const RobotAvatar: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
       mediaQuery.removeEventListener('change', handleMotionChange);
-      if (stateRef.current.stopTimeout !== null) {
-        clearTimeout(stateRef.current.stopTimeout);
+      if (stateRef.current.stopTimer !== null) {
+        clearTimeout(stateRef.current.stopTimer);
       }
       if (stateRef.current.rafId !== null) {
         cancelAnimationFrame(stateRef.current.rafId);
@@ -237,15 +330,19 @@ export const RobotAvatar: React.FC = () => {
       className="robot-avatar-wrapper"
       aria-label="Interactive robotic companion"
       role="complementary"
+      data-avatar-state="IDLE_FRONT"
+      data-walk-frame="0"
     >
       <div className="robot-avatar-container">
         <div ref={shadowRef} className="robot-avatar-shadow" aria-hidden="true" />
         <img
           ref={imgRef}
           src={frontFacingImg}
-          alt="Animated chibi robot companion walking across the screen with scroll"
+          alt="AI Robot Companion"
           className="robot-avatar-sprite"
           draggable={false}
+          loading="eager"
+          decoding="async"
         />
       </div>
     </aside>
