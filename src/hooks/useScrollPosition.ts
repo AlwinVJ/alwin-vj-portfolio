@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export function useScrollPosition(threshold: number = 420) {
-  const [scrollY, setScrollY] = useState(0);
+  const scrollYRef = useRef(0);
   const [isPastThreshold, setIsPastThreshold] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const checkDimensions = () => {
-      setIsMobile(window.innerWidth < 1024);
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(prev => (prev !== mobile ? mobile : prev));
     };
 
     checkDimensions();
@@ -17,9 +18,10 @@ export function useScrollPosition(threshold: number = 420) {
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          setScrollY(currentScrollY);
-          setIsPastThreshold(currentScrollY > threshold);
+          const currentScrollY = window.scrollY || window.pageYOffset || 0;
+          scrollYRef.current = currentScrollY;
+          const past = currentScrollY > threshold;
+          setIsPastThreshold(prev => (prev !== past ? past : prev));
           ticking = false;
         });
         ticking = true;
@@ -36,5 +38,5 @@ export function useScrollPosition(threshold: number = 420) {
     };
   }, [threshold]);
 
-  return { scrollY, isPastThreshold, isMobile };
+  return { scrollY: scrollYRef.current, isPastThreshold, isMobile };
 }

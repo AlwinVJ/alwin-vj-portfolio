@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, memo } from 'react';
 import './RobotAvatar.css';
 
 // Asset imports
@@ -25,12 +25,12 @@ export enum AvatarState {
   WALKING_LEFT = 'WALKING_LEFT',
 }
 
-// Inactivity threshold to transition from walking to standing still
-const INACTIVITY_THRESHOLD_MS = 150;
+// Inactivity threshold to transition from walking to standing still (200ms accommodates natural mouse wheel tick cadence)
+const INACTIVITY_THRESHOLD_MS = 200;
 // Scroll distance required to advance 1 walk-cycle frame (smooth 4-frame gait)
 const PX_PER_WALK_STEP = 24;
 
-export const RobotAvatar: React.FC = () => {
+export const RobotAvatarComponent: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -42,20 +42,23 @@ export const RobotAvatar: React.FC = () => {
     walkFrameIndex: 0,
     accumulatedDistance: 0,
     lastScrollY: 0,
-    lastRenderedSrc: '',
-    lastShadowKey: '',
+    lastActivityTime: Date.now(),
+    activityToken: 0, // Monotonically increasing session ID to prevent stale timer callbacks
     stopTimer: null as number | null,
     rafId: null as number | null,
     prefersReducedMotion: false,
+    lastShadowKey: '',
   });
 
   useEffect(() => {
+    const state = stateRef.current;
+
     // 1. Accessibility: Check prefers-reduced-motion
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    stateRef.current.prefersReducedMotion = mediaQuery.matches;
+    state.prefersReducedMotion = mediaQuery.matches;
 
     const handleMotionChange = (e: MediaQueryListEvent) => {
-      stateRef.current.prefersReducedMotion = e.matches;
+      state.prefersReducedMotion = e.matches;
       if (e.matches) {
         setAvatarState(AvatarState.IDLE_FRONT);
       }
@@ -91,10 +94,9 @@ export const RobotAvatar: React.FC = () => {
 
     /**
      * Synchronously applies the correct sprite asset and shadow geometry based on the
-     * active state and current walkFrameIndex.
+     * active state and current walkFrameIndex directly to the DOM elements.
      */
     const applyFrameVisuals = () => {
-      const state = stateRef.current;
       if (!imgRef.current) return;
 
       let targetSrc: string;
@@ -115,19 +117,24 @@ export const RobotAvatar: React.FC = () => {
           break;
       }
 
-      // Update image source only when it changes
-      if (state.lastRenderedSrc !== targetSrc) {
-        state.lastRenderedSrc = targetSrc;
+      // Verify and update actual DOM image src (using endsWith check to handle absolute URL resolution by browser)
+      const currentDomSrc = imgRef.current.src;
+      if (!currentDomSrc.endsWith(targetSrc) && currentDomSrc !== targetSrc) {
         imgRef.current.src = targetSrc;
       }
 
-      // Expose state attributes on DOM for inspection and test verification
+      // Synchronize DOM data attributes for automated verification and inspection
       if (wrapperRef.current) {
-        wrapperRef.current.dataset.avatarState = state.currentState;
-        wrapperRef.current.dataset.walkFrame = String(state.walkFrameIndex);
+        if (wrapperRef.current.dataset.avatarState !== state.currentState) {
+          wrapperRef.current.dataset.avatarState = state.currentState;
+        }
+        const frameStr = String(state.walkFrameIndex);
+        if (wrapperRef.current.dataset.walkFrame !== frameStr) {
+          wrapperRef.current.dataset.walkFrame = frameStr;
+        }
       }
 
-      // Update shadow scale and opacity
+      // Update shadow geometry
       if (shadowRef.current) {
         const shadowKey = `${state.currentState}_${isLifted}`;
         if (state.lastShadowKey !== shadowKey) {
@@ -144,7 +151,6 @@ export const RobotAvatar: React.FC = () => {
      * Deterministic State Machine Transition Function
      */
     const setAvatarState = (newState: AvatarState) => {
-      const state = stateRef.current;
       if (state.currentState === newState) return;
 
       const prevState = state.currentState;
@@ -164,8 +170,6 @@ export const RobotAvatar: React.FC = () => {
      * RequestAnimationFrame render loop: updates smooth horizontal translation and walk bobbing.
      */
     const renderTick = () => {
-      const state = stateRef.current;
-
       if (!state.prefersReducedMotion && wrapperRef.current) {
         // Interpolate horizontal position toward targetX
         const dx = state.targetX - state.currentX;
@@ -197,16 +201,21 @@ export const RobotAvatar: React.FC = () => {
     };
 
     const scheduleTick = () => {
-      if (stateRef.current.rafId === null) {
-        stateRef.current.rafId = requestAnimationFrame(renderTick);
+      if (state.rafId === null) {
+        state.rafId = requestAnimationFrame(renderTick);
       }
     };
 
     /**
      * Inactivity callback: triggered when user stops scrolling.
+     * Uses session token validation to guarantee that outdated timers NEVER overwrite active scrolling.
      */
-    const onScrollStop = () => {
-      const state = stateRef.current;
+    const onScrollStop = (expectedToken: number) => {
+      // Invalidation check: if a newer scroll interaction occurred, ignore this stale timeout
+      if (expectedToken !== state.activityToken) {
+        return;
+      }
+
       state.stopTimer = null;
 
       // Snap currentX to targetX so there is no residual sliding in front pose
@@ -219,7 +228,6 @@ export const RobotAvatar: React.FC = () => {
      * Main scroll event listener: immediately calculates direction delta and updates state.
      */
     const handleScroll = () => {
-      const state = stateRef.current;
       const doc = document.documentElement;
       const scrollableHeight = doc.scrollHeight - window.innerHeight;
       const currentScrollY = window.scrollY || window.pageYOffset || 0;
@@ -228,10 +236,14 @@ export const RobotAvatar: React.FC = () => {
       const deltaY = currentScrollY - state.lastScrollY;
       state.lastScrollY = currentScrollY;
 
-      // Ignore micro-jitter / zero delta
+      // Ignore micro-jitter / zero delta (e.g. sub-pixel rounding or resting finger)
       if (Math.abs(deltaY) < 0.2) {
         return;
       }
+
+      // Increment monotonic activity session token for this interaction
+      const currentToken = ++state.activityToken;
+      state.lastActivityTime = Date.now();
 
       // If motion is reduced, keep in IDLE_FRONT
       if (state.prefersReducedMotion) {
@@ -264,18 +276,22 @@ export const RobotAvatar: React.FC = () => {
       const { margin, maxTravel } = getLayoutMetrics();
       state.targetX = margin + progress * maxTravel;
 
-      // 4. Reset inactivity timer
+      // 4. Reset inactivity timer with token binding
       if (state.stopTimer !== null) {
         clearTimeout(state.stopTimer);
       }
-      state.stopTimer = window.setTimeout(onScrollStop, INACTIVITY_THRESHOLD_MS);
+      state.stopTimer = window.setTimeout(() => {
+        onScrollStop(currentToken);
+      }, INACTIVITY_THRESHOLD_MS);
 
       // 5. Schedule render tick
       scheduleTick();
     };
 
+    /**
+     * Window resize handler
+     */
     const handleResize = () => {
-      const state = stateRef.current;
       const doc = document.documentElement;
       const scrollableHeight = doc.scrollHeight - window.innerHeight;
       const currentScrollY = window.scrollY || window.pageYOffset || 0;
@@ -292,35 +308,115 @@ export const RobotAvatar: React.FC = () => {
       scheduleTick();
     };
 
+    /**
+     * Page Visibility API handler: Recovers cleanly when tab is hidden / restored,
+     * preventing frozen RAF loops and unthrottled timer race conditions.
+     */
+    const handleVisibilityChange = () => {
+      const isVisible = !document.hidden;
+
+      if (isVisible) {
+        // Returning from background / idle tab:
+        // 1. Invalidate any background timer callbacks
+        state.activityToken++;
+        if (state.stopTimer !== null) {
+          clearTimeout(state.stopTimer);
+          state.stopTimer = null;
+        }
+
+        // 2. Resynchronize scroll position to prevent phantom delta spikes
+        const currentScrollY = window.scrollY || window.pageYOffset || 0;
+        state.lastScrollY = currentScrollY;
+
+        // 3. Reset stalled RAF loop if any
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+
+        // 4. Ensure resting state is cleanly front-facing
+        state.currentState = AvatarState.IDLE_FRONT;
+        applyFrameVisuals();
+        scheduleTick();
+      } else {
+        // Tab went to background:
+        state.activityToken++;
+        if (state.stopTimer !== null) {
+          clearTimeout(state.stopTimer);
+          state.stopTimer = null;
+        }
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.currentState = AvatarState.IDLE_FRONT;
+        applyFrameVisuals();
+      }
+    };
+
     // Initialize initial position on mount
     const doc = document.documentElement;
     const initialScrollable = doc.scrollHeight - window.innerHeight;
     const initialScrollY = window.scrollY || window.pageYOffset || 0;
     const initialProgress = initialScrollable > 0 ? Math.max(0, Math.min(1, initialScrollY / initialScrollable)) : 0;
     const { margin, maxTravel } = getLayoutMetrics();
-    stateRef.current.currentX = margin + initialProgress * maxTravel;
-    stateRef.current.targetX = stateRef.current.currentX;
-    stateRef.current.lastScrollY = initialScrollY;
-    stateRef.current.currentState = AvatarState.IDLE_FRONT;
+    state.currentX = margin + initialProgress * maxTravel;
+    state.targetX = state.currentX;
+    state.lastScrollY = initialScrollY;
+    state.currentState = AvatarState.IDLE_FRONT;
 
     if (wrapperRef.current) {
-      wrapperRef.current.style.transform = `translate3d(${stateRef.current.currentX.toFixed(1)}px, 0px, 0)`;
+      wrapperRef.current.style.transform = `translate3d(${state.currentX.toFixed(1)}px, 0px, 0)`;
     }
     applyFrameVisuals();
 
+    // 8. Temporary Animation Diagnostics on window (inspectable via DevTools)
+    (window as any).__ROBOT_AVATAR_DEBUG__ = {
+      getState: () => ({
+        state: state.currentState,
+        direction:
+          state.currentState === AvatarState.WALKING_RIGHT
+            ? 'right'
+            : state.currentState === AvatarState.WALKING_LEFT
+            ? 'left'
+            : 'idle',
+        isAnimating: state.rafId !== null,
+        isDocumentVisible: !document.hidden,
+        currentFrame: state.walkFrameIndex,
+        lastActivity: state.lastActivityTime,
+        lastScrollY: state.lastScrollY,
+        windowScrollY: window.scrollY || window.pageYOffset || 0,
+        activityToken: state.activityToken,
+        currentX: state.currentX,
+        targetX: state.targetX,
+        domSrc: imgRef.current ? imgRef.current.src : null,
+      }),
+      resetToIdle: () => {
+        state.activityToken++;
+        if (state.stopTimer !== null) {
+          clearTimeout(state.stopTimer);
+          state.stopTimer = null;
+        }
+        setAvatarState(AvatarState.IDLE_FRONT);
+      },
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       mediaQuery.removeEventListener('change', handleMotionChange);
-      if (stateRef.current.stopTimer !== null) {
-        clearTimeout(stateRef.current.stopTimer);
+      if (state.stopTimer !== null) {
+        clearTimeout(state.stopTimer);
       }
-      if (stateRef.current.rafId !== null) {
-        cancelAnimationFrame(stateRef.current.rafId);
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
       }
+      delete (window as any).__ROBOT_AVATAR_DEBUG__;
     };
   }, []);
 
@@ -349,4 +445,6 @@ export const RobotAvatar: React.FC = () => {
   );
 };
 
+// Export memoized component to isolate from unnecessary parent re-renders
+export const RobotAvatar = memo(RobotAvatarComponent);
 export default RobotAvatar;
