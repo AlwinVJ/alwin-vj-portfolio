@@ -13,6 +13,7 @@ import { Documentation } from './components/Documentation';
 import { Faq } from './components/Faq';
 import { Footer } from './components/Footer';
 import { ContactModal } from './components/ContactModal';
+import { RobotAvatar } from './components/RobotAvatar/RobotAvatar';
 
 export const App: React.FC = () => {
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -103,6 +104,9 @@ export const App: React.FC = () => {
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
       />
+
+      {/* Interactive Scroll-Synchronised Walking Robot Companion */}
+      <RobotAvatar />
     </div>
   );
 };

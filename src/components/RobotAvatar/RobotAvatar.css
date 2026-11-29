@@ -1,0 +1,94 @@
+/* RobotAvatar.css - Scroll-Synchronised Walking Robot Companion */
+
+.robot-avatar-wrapper {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  contain: layout style;
+}
+
+/* Responsive Avatar Sizing */
+.robot-avatar-container {
+  position: relative;
+  height: 110px;
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .robot-avatar-wrapper {
+    bottom: 16px;
+  }
+  .robot-avatar-container {
+    height: 92px;
+    width: 84px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .robot-avatar-wrapper {
+    bottom: 12px;
+  }
+  .robot-avatar-container {
+    height: 70px;
+    width: 64px;
+  }
+}
+
+/* Robot Image Frame */
+.robot-avatar-sprite {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+  transition: filter 0.2s ease;
+}
+
+/* Dark mode glow integration */
+:is(.dark) .robot-avatar-sprite {
+  filter: drop-shadow(0 0 12px rgba(0, 230, 118, 0.22)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+/* Soft ground shadow beneath robot feet */
+.robot-avatar-shadow {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65%;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 75%);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+:is(.dark) .robot-avatar-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 230, 118, 0.2) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 75%);
+}
+
+/* Support for prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .robot-avatar-wrapper {
+    transform: none !important;
+    left: 20px !important;
+    bottom: 20px !important;
+  }
+  .robot-avatar-sprite {
+    animation: none !important;
+  }
+}
