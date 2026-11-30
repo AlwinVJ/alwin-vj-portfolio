@@ -37,7 +37,7 @@ export const Projects: React.FC = () => {
         {projects.map((project, index) => (
           <article
             key={project.id}
-            className={`flex flex-col justify-between h-full rounded-lg border p-5 sm:p-6 transition-colors duration-200 bg-neutral-50/50 dark:bg-[#061A10] border-[#E5E7EB] dark:border-[rgba(0,230,118,0.2)] hover:border-[#15803D]/60 dark:hover:border-[rgba(0,230,118,0.5)] ${
+            className={`flex flex-col justify-between h-full rounded-lg border p-5 sm:p-6 transition-colors duration-200 bg-white/90 dark:bg-[#061A10]/95 border-[#E5E7EB] dark:border-[rgba(0,230,118,0.2)] hover:border-[#15803D]/60 dark:hover:border-[rgba(0,230,118,0.5)] ${
               index === 2 ? 'md:col-span-2 lg:col-span-1' : ''
             }`}
           >

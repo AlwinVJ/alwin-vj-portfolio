@@ -14,6 +14,7 @@ import { Faq } from './components/Faq';
 import { Footer } from './components/Footer';
 import { ContactModal } from './components/ContactModal';
 import { RobotAvatar } from './components/RobotAvatar/RobotAvatar';
+import { AmbientBackground } from './components/AmbientBackground/AmbientBackground';
 
 export const App: React.FC = () => {
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -32,7 +33,10 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#020D08] text-neutral-900 dark:text-[#B8DCC8] font-mono transition-colors duration-200 selection:bg-[#00E676]/30 selection:text-[#00FF88]">
+    <div className="relative isolate min-h-screen bg-[#FFFFFF] dark:bg-[#020D08] text-neutral-900 dark:text-[#B8DCC8] font-mono transition-colors duration-200 selection:bg-[#00E676]/30 selection:text-[#00FF88]">
+      {/* Computational Terrain atmosphere (fixed, behind all content, no pointer events) */}
+      <AmbientBackground />
+
       {/* Sticky Floating Social Sidebar (Appears on desktop when scrolled past hero, positioned strictly in left margin) */}
       <StickySocialSidebar isVisible={isPastThreshold && !isMobile} />
 

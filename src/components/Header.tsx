@@ -17,7 +17,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenContact }) => {
   ];
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-[#FFFFFF]/90 dark:bg-[#020D08]/90 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[rgba(0,230,118,0.25)] transition-colors">
+    <header className="sticky top-0 z-30 w-full bg-[#FFFFFF]/80 dark:bg-[#020D08]/75 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[rgba(0,230,118,0.25)] transition-colors">
       <div className="portfolio-desktop-container w-full max-w-[1200px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 h-14 flex items-center justify-between">
         {/* Monogram / Brand */}
         <a
