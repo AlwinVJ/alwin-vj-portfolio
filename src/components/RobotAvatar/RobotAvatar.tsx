@@ -44,6 +44,7 @@ export const RobotAvatarComponent: React.FC = () => {
     accumulatedDistance: 0,
     lastScrollY: 0,
     lastActivityTime: Date.now(),
+    lastTickTime: performance.now(),
     activityToken: 0, // Monotonically increasing session ID to prevent stale timer callbacks
     stopTimer: null as number | null,
     rafId: null as number | null,
@@ -240,6 +241,9 @@ export const RobotAvatarComponent: React.FC = () => {
      * RequestAnimationFrame render loop: updates smooth horizontal translation and walk bobbing.
      */
     const renderTick = () => {
+      const now = performance.now();
+      state.lastTickTime = now;
+
       if (!state.prefersReducedMotion && wrapperRef.current) {
         // Interpolate horizontal position toward targetX
         const dx = state.targetX - state.currentX;
@@ -271,7 +275,17 @@ export const RobotAvatarComponent: React.FC = () => {
     };
 
     const scheduleTick = () => {
+      const now = performance.now();
+      // Resiliency check: If an existing RAF handle is present but no frame has executed
+      // for over 250ms, the browser throttled or dropped the previous compositor frame.
+      // Cancel the orphaned RAF and launch a fresh frame immediately.
+      if (state.rafId !== null && now - state.lastTickTime > 250) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
       if (state.rafId === null) {
+        state.lastTickTime = now;
         state.rafId = requestAnimationFrame(renderTick);
       }
     };
@@ -303,6 +317,36 @@ export const RobotAvatarComponent: React.FC = () => {
       const currentScrollY = window.scrollY || window.pageYOffset || 0;
       const progress = scrollableHeight > 0 ? Math.max(0, Math.min(1, currentScrollY / scrollableHeight)) : 0;
 
+      const now = Date.now();
+      const timeSinceLastActivity = now - state.lastActivityTime;
+      state.lastActivityTime = now;
+
+      // Inactivity Resumption Recovery:
+      // If resuming after a prolonged idle period (> 800ms) or browser throttling:
+      const isResumingFromIdle = timeSinceLastActivity > 800;
+      if (isResumingFromIdle) {
+        // Cancel any stale/delayed background timers
+        if (state.stopTimer !== null) {
+          clearTimeout(state.stopTimer);
+          state.stopTimer = null;
+        }
+        cancelBlink();
+
+        // Invalidate previous session token to block race conditions
+        state.activityToken++;
+
+        // Reset walk cycle frame gait accumulators to start fresh on Contact Frame 0
+        state.walkFrameIndex = 0;
+        state.accumulatedDistance = 0;
+        state.lastTickTime = performance.now();
+
+        // Cancel any stalled RAF handle
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
       const deltaY = currentScrollY - state.lastScrollY;
       state.lastScrollY = currentScrollY;
 
@@ -311,9 +355,8 @@ export const RobotAvatarComponent: React.FC = () => {
         return;
       }
 
-      // Increment monotonic activity session token for this interaction
+      // Increment monotonic activity session token for this active interaction
       const currentToken = ++state.activityToken;
-      state.lastActivityTime = Date.now();
       cancelBlink();
 
       // If motion is reduced, keep in IDLE_FRONT
@@ -346,6 +389,9 @@ export const RobotAvatarComponent: React.FC = () => {
       // 3. Update target horizontal position
       const { margin, maxTravel } = getLayoutMetrics();
       state.targetX = margin + progress * maxTravel;
+
+      // Force synchronous frame visual application during active interaction
+      applyFrameVisuals();
 
       // 4. Reset inactivity timer with token binding
       if (state.stopTimer !== null) {
