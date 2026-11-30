@@ -380,50 +380,64 @@ export const RobotAvatarComponent: React.FC = () => {
     };
 
     /**
-     * Page Visibility API handler: Recovers cleanly when tab is hidden / restored,
-     * preventing frozen RAF loops and unthrottled timer race conditions.
+     * Browser Lifecycle and Page Visibility Recovery Handler:
+     * Restores state cleanly across tab suspension, window focus/blur, bfcache restoration,
+     * and idle throttling.
      */
-    const handleVisibilityChange = () => {
-      const isVisible = !document.hidden;
+    const recoverLifecycleState = (isActive: boolean) => {
+      // 1. Monotonically advance activity token to invalidate any delayed or queued background timers
+      state.activityToken++;
 
-      if (isVisible) {
-        // Returning from background / idle tab:
-        // 1. Invalidate any background timer callbacks
-        state.activityToken++;
-        if (state.stopTimer !== null) {
-          clearTimeout(state.stopTimer);
-          state.stopTimer = null;
+      // 2. Clear any active inactivity or blinking timers
+      if (state.stopTimer !== null) {
+        clearTimeout(state.stopTimer);
+        state.stopTimer = null;
+      }
+      cancelBlink();
+
+      // 3. Reset stalled or abandoned RAF handles from previous session
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
+      // 4. Synchronize scroll coordinate anchors to prevent phantom delta spikes
+      const currentScrollY = window.scrollY || window.pageYOffset || 0;
+      state.lastScrollY = currentScrollY;
+      state.lastActivityTime = Date.now();
+      state.lastTickTime = performance.now();
+
+      // 5. Recompute layout bounds and target coordinate
+      const doc = document.documentElement;
+      const scrollableHeight = doc.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0 ? Math.max(0, Math.min(1, currentScrollY / scrollableHeight)) : 0;
+      const { margin, maxTravel } = getLayoutMetrics();
+      state.targetX = margin + progress * maxTravel;
+
+      if (isActive) {
+        // Snap resting position to target so there is no residual gliding from background sessions
+        state.currentX = state.targetX;
+        if (wrapperRef.current) {
+          wrapperRef.current.style.transform = `translate3d(${state.currentX.toFixed(1)}px, 0px, 0)`;
         }
 
-        // 2. Resynchronize scroll position to prevent phantom delta spikes
-        const currentScrollY = window.scrollY || window.pageYOffset || 0;
-        state.lastScrollY = currentScrollY;
-
-        // 3. Reset stalled RAF loop if any
-        if (state.rafId !== null) {
-          cancelAnimationFrame(state.rafId);
-          state.rafId = null;
-        }
-
-        // 4. Ensure resting state is cleanly front-facing
+        // Clean resting front-facing state
         state.currentState = AvatarState.IDLE_FRONT;
         applyFrameVisuals();
-        scheduleTick();
+
+        // Schedule peaceful blinking
+        scheduleNextBlink(2400, 4800);
       } else {
-        // Tab went to background:
-        state.activityToken++;
-        if (state.stopTimer !== null) {
-          clearTimeout(state.stopTimer);
-          state.stopTimer = null;
-        }
-        if (state.rafId !== null) {
-          cancelAnimationFrame(state.rafId);
-          state.rafId = null;
-        }
+        // Tab / window entering background: ensure resting front-facing pose
         state.currentState = AvatarState.IDLE_FRONT;
         applyFrameVisuals();
       }
     };
+
+    const handleVisibilityChange = () => recoverLifecycleState(!document.hidden);
+    const handleWindowFocus = () => recoverLifecycleState(true);
+    const handleWindowBlur = () => recoverLifecycleState(false);
+    const handlePageShow = () => recoverLifecycleState(true);
 
     // Initialize initial position on mount
     const doc = document.documentElement;
@@ -478,12 +492,18 @@ export const RobotAvatarComponent: React.FC = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleWindowFocus);
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       cancelBlink();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleWindowFocus);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('pageshow', handlePageShow);
       mediaQuery.removeEventListener('change', handleMotionChange);
       if (state.stopTimer !== null) {
         clearTimeout(state.stopTimer);
