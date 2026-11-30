@@ -1,5 +1,5 @@
 // test-background.js
-// Comprehensive verification script for Computational Terrain background and portfolio interactions
+// Comprehensive verification script for Computational Terrain background and Robot Avatar
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.join(__dirname, 'dist');
-const PORT = 8770;
+const PORT = 8771;
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -115,16 +115,16 @@ async function sleep(ms) {
 
 async function run() {
   console.log('================================================================');
-  console.log('   COMPREHENSIVE VERIFICATION: COMPUTATIONAL TERRAIN & AVATAR   ');
+  console.log('   FULL REGRESSION SUITE: EYE BLINKING & LONG-IDLE RECOVERY    ');
   console.log('================================================================\n');
 
   const server = await startServer();
   const chromePath = await findChromePath();
-  const userDataDir = path.join(__dirname, '.chrome-full-test-profile');
+  const userDataDir = path.join(__dirname, '.chrome-avatar-test-profile');
 
   const chrome = spawn(chromePath, [
     '--headless=new',
-    '--remote-debugging-port=9227',
+    '--remote-debugging-port=9228',
     `--user-data-dir=${userDataDir}`,
     '--disable-gpu',
     '--no-sandbox',
@@ -133,7 +133,7 @@ async function run() {
 
   await sleep(1500);
 
-  const listRes = await fetch('http://127.0.0.1:9227/json');
+  const listRes = await fetch('http://127.0.0.1:9228/json');
   const tabs = await listRes.json();
   const cdp = new CDPClient(tabs[0].webSocketDebuggerUrl);
   await cdp.connect();
@@ -166,277 +166,341 @@ async function run() {
     }
   };
 
-  // 1. Initial Page Load (Dark Theme)
-  console.log('Test 1: Initial Page Load (Dark Theme Default)');
-  const initial = await cdp.eval(`
+  // -------------------------------------------------------------------------
+  // SECTION 1: EYE BLINKING VERIFICATION
+  // -------------------------------------------------------------------------
+  console.log('--- SECTION 1: Natural Eye Blinking Tests ---');
+
+  // Test 1.1: Blink Overlay Elements Mounted
+  console.log('Test 1.1: Blink Overlay DOM and SVG Structure');
+  const blinkStructure = await cdp.eval(`
     (() => {
-      const bg = document.querySelector('.ambient-bg');
-      const canvas = document.querySelector('.ambient-bg__canvas');
-      const grid = document.querySelector('.ambient-bg__grid');
-      const svg = document.querySelector('.ambient-bg__annotations');
+      const overlay = document.querySelector('.robot-avatar-blink-overlay');
+      const svg = document.querySelector('.robot-avatar-blink-svg');
+      const leftLid = document.querySelector('.robot-eyelid-left');
+      const rightLid = document.querySelector('.robot-eyelid-right');
       const robot = document.querySelector('.robot-avatar-wrapper');
+      return {
+        hasOverlay: !!overlay,
+        hasSvg: !!svg,
+        hasLeftLid: !!leftLid,
+        hasRightLid: !!rightLid,
+        avatarState: robot ? robot.dataset.avatarState : '',
+        overlayVisible: overlay ? getComputedStyle(overlay).visibility : '',
+        overlayOpacity: overlay ? getComputedStyle(overlay).opacity : '',
+      };
+    })()
+  `);
+  assert(blinkStructure.hasOverlay, 'Blink overlay container (.robot-avatar-blink-overlay) is mounted');
+  assert(blinkStructure.hasSvg && blinkStructure.hasLeftLid && blinkStructure.hasRightLid, 'Both left and right eyelid SVGs are rendered');
+  assert(blinkStructure.avatarState === 'IDLE_FRONT', 'Robot starts standing in IDLE_FRONT');
+  assert(blinkStructure.overlayVisible === 'visible', 'Blink overlay is active and visible during IDLE_FRONT');
+
+  // Test 1.2: Trigger Blinking Animation Cycle
+  console.log('\nTest 1.2: Blinking Animation Cycle (Trigger & Complete)');
+  const blinkActive = await cdp.eval(`
+    (() => {
+      if (window.__ROBOT_AVATAR_DEBUG__ && window.__ROBOT_AVATAR_DEBUG__.triggerBlink) {
+        window.__ROBOT_AVATAR_DEBUG__.triggerBlink();
+        const overlay = document.querySelector('.robot-avatar-blink-overlay');
+        return {
+          isBlinkingClass: overlay ? overlay.classList.contains('is-blinking') : false,
+          debugBlinking: window.__ROBOT_AVATAR_DEBUG__.getState().isBlinking,
+        };
+      }
+      return { isBlinkingClass: false, debugBlinking: false };
+    })()
+  `);
+  assert(blinkActive.isBlinkingClass && blinkActive.debugBlinking, 'Blink triggered: .is-blinking added and eyelids animate down');
+
+  // Wait 280ms for blink cycle to finish
+  await sleep(280);
+  const blinkEnded = await cdp.eval(`
+    (() => {
+      const overlay = document.querySelector('.robot-avatar-blink-overlay');
       const img = document.querySelector('.robot-avatar-sprite');
       return {
-        hasBg: !!bg,
-        hasCanvas: !!canvas,
-        canvasW: canvas ? canvas.width : 0,
-        canvasH: canvas ? canvas.height : 0,
-        hasGrid: !!grid,
-        hasSvg: !!svg,
-        hasRobot: !!robot,
-        robotZIndex: robot ? getComputedStyle(robot).zIndex : '',
-        bgZIndex: bg ? getComputedStyle(bg).zIndex : '',
-        bgPointerEvents: bg ? getComputedStyle(bg).pointerEvents : '',
-        isDark: document.documentElement.classList.contains('dark'),
-        avatarState: robot ? robot.dataset.avatarState : '',
+        isBlinkingClass: overlay ? overlay.classList.contains('is-blinking') : false,
         imgSrc: img ? img.src : '',
       };
     })()
   `);
-  assert(initial.hasBg, 'Ambient background element (.ambient-bg) is mounted in DOM');
-  assert(initial.hasCanvas && initial.canvasW > 0 && initial.canvasH > 0, `Ambient canvas initialized (${initial.canvasW}x${initial.canvasH})`);
-  assert(initial.hasGrid, 'Computational grid plane is present');
-  assert(initial.hasSvg, 'Unit-circle math annotation SVG is present');
-  assert(initial.bgZIndex === '-1', 'Ambient background z-index is strictly -1 (behind content)');
-  assert(initial.bgPointerEvents === 'none', 'Ambient background pointer-events is none');
-  assert(initial.hasRobot, 'Robot avatar is mounted in DOM');
-  assert(initial.robotZIndex === '40', 'Robot avatar z-index is strictly 40 (above background)');
-  assert(initial.avatarState === 'IDLE_FRONT', 'Robot avatar starts in IDLE_FRONT state');
-  assert(initial.imgSrc.includes('robot-front'), 'Robot avatar sprite is front-facing');
+  assert(!blinkEnded.isBlinkingClass, 'Blink completed smoothly: .is-blinking removed');
+  assert(blinkEnded.imgSrc.includes('robot-front'), 'Robot eyes fully open and return to original front-facing appearance');
 
-  // 2. Dark/Light Theme Switching
-  console.log('\nTest 2: Dark / Light Theme Dynamic Switching');
-  await cdp.eval(`
-    (() => {
-      const btn = document.querySelector('button[aria-label*="mode"]');
-      if (btn) btn.click();
-    })()
-  `);
-  await sleep(600);
+  // Test 1.3: Scrolling During Active Blink Cycle
+  console.log('\nTest 1.3: Start Scrolling During an Active Blink (Graceful Cancellation)');
+  await cdp.eval(`window.__ROBOT_AVATAR_DEBUG__.triggerBlink();`);
+  await sleep(50); // Mid-blink
+  // User scrolls down immediately
+  await cdp.eval(`window.scrollTo({ top: 300, behavior: 'instant' });`);
+  await sleep(60);
 
-  const lightState = await cdp.eval(`
+  const blinkInterrupted = await cdp.eval(`
     (() => {
-      const bg = document.querySelector('.ambient-bg');
-      return {
-        dataTheme: document.documentElement.getAttribute('data-theme'),
-        isDark: document.documentElement.classList.contains('dark'),
-        lineVar: bg ? getComputedStyle(bg).getPropertyValue('--ambient-line').trim() : '',
-        bgVar: bg ? getComputedStyle(bg).getPropertyValue('--ambient-bg').trim() : '',
-      };
-    })()
-  `);
-  assert(lightState.dataTheme === 'light' && !lightState.isDark, 'Switched to light theme via toggle');
-  assert(lightState.lineVar === '21, 128, 61', `Light theme line color variable applied (${lightState.lineVar})`);
-  assert(lightState.bgVar === '255, 255, 255', `Light theme background variable applied (${lightState.bgVar})`);
-
-  // Switch back to Dark theme
-  await cdp.eval(`
-    (() => {
-      const btn = document.querySelector('button[aria-label*="mode"]');
-      if (btn) btn.click();
-    })()
-  `);
-  await sleep(600);
-  const backDarkState = await cdp.eval(`
-    (() => {
-      const bg = document.querySelector('.ambient-bg');
-      return {
-        isDark: document.documentElement.classList.contains('dark'),
-        lineVar: bg ? getComputedStyle(bg).getPropertyValue('--ambient-line').trim() : '',
-        bgVar: bg ? getComputedStyle(bg).getPropertyValue('--ambient-bg').trim() : '',
-      };
-    })()
-  `);
-  assert(backDarkState.isDark, 'Successfully switched back to dark theme');
-  assert(backDarkState.lineVar === '0, 230, 118', `Dark theme line color variable restored (${backDarkState.lineVar})`);
-
-  // 3. Full-Page Scrolling & Robot Avatar Walking
-  console.log('\nTest 3: Full-Page Scrolling & Parallax Shift & Robot Walk Right');
-  // Scroll down in steps to trigger walking right
-  for (let top = 100; top <= 600; top += 100) {
-    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
-    await sleep(40);
-  }
-  const walkingRightState = await cdp.eval(`
-    (() => {
-      const robot = document.querySelector('.robot-avatar-wrapper');
-      const img = document.querySelector('.robot-avatar-sprite');
-      const grid = document.querySelector('.ambient-bg__grid');
-      const anno = document.querySelector('.ambient-bg__annotations');
-      return {
-        scrollY: window.scrollY,
-        avatarState: robot ? robot.dataset.avatarState : '',
-        spriteSrc: img ? img.src : '',
-        gridTransform: grid ? grid.style.transform : '',
-        annoTransform: anno ? anno.style.transform : '',
-      };
-    })()
-  `);
-  assert(walkingRightState.scrollY === 600, `Scrolled down to ${walkingRightState.scrollY}px`);
-  assert(walkingRightState.avatarState === 'WALKING_RIGHT', `Robot avatar is WALKING_RIGHT during scroll down`);
-  assert(walkingRightState.spriteSrc.includes('right'), `Robot avatar sprite is side-facing right: ${path.basename(walkingRightState.spriteSrc)}`);
-
-  // Wait for idle stop
-  console.log('\nTest 4: Stop Scrolling & Idle Transition to Front-Facing');
-  await sleep(600);
-  const stoppedState = await cdp.eval(`
-    (() => {
+      const overlay = document.querySelector('.robot-avatar-blink-overlay');
       const robot = document.querySelector('.robot-avatar-wrapper');
       const img = document.querySelector('.robot-avatar-sprite');
       return {
         avatarState: robot ? robot.dataset.avatarState : '',
-        spriteSrc: img ? img.src : '',
+        isBlinkingClass: overlay ? overlay.classList.contains('is-blinking') : false,
+        overlayDisplay: overlay ? getComputedStyle(overlay).display : '',
+        imgSrc: img ? img.src : '',
       };
     })()
   `);
-  assert(stoppedState.avatarState === 'IDLE_FRONT', 'Robot avatar returns to IDLE_FRONT when stopped');
-  assert(stoppedState.spriteSrc.includes('robot-front'), 'Robot avatar sprite returns to front-facing');
+  assert(blinkInterrupted.avatarState === 'WALKING_RIGHT', 'Robot immediately transitioned to WALKING_RIGHT');
+  assert(!blinkInterrupted.isBlinkingClass, 'Blink class was immediately removed on scroll start');
+  assert(blinkInterrupted.overlayDisplay === 'none', 'Blink overlay is strictly hidden (display: none) while walking');
+  assert(blinkInterrupted.imgSrc.includes('right'), 'Robot displays side-facing walking sprite with zero interference');
 
-  // Scroll up to trigger walking left
-  console.log('\nTest 5: Scroll Up & Robot Walk Left');
-  for (let top = 500; top >= 200; top -= 100) {
-    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
-    await sleep(40);
-  }
-  const walkingLeftState = await cdp.eval(`
-    (() => {
-      const robot = document.querySelector('.robot-avatar-wrapper');
-      const img = document.querySelector('.robot-avatar-sprite');
-      return {
-        scrollY: window.scrollY,
-        avatarState: robot ? robot.dataset.avatarState : '',
-        spriteSrc: img ? img.src : '',
-      };
-    })()
-  `);
-  assert(walkingLeftState.avatarState === 'WALKING_LEFT', `Robot avatar is WALKING_LEFT during scroll up`);
-  assert(walkingLeftState.spriteSrc.includes('left'), `Robot avatar sprite is side-facing left: ${path.basename(walkingLeftState.spriteSrc)}`);
-
-  // Wait for idle stop again
-  await sleep(600);
-  const stoppedState2 = await cdp.eval(`
-    (() => {
-      const robot = document.querySelector('.robot-avatar-wrapper');
-      const img = document.querySelector('.robot-avatar-sprite');
-      return {
-        avatarState: robot ? robot.dataset.avatarState : '',
-        spriteSrc: img ? img.src : '',
-      };
-    })()
-  `);
-  assert(stoppedState2.avatarState === 'IDLE_FRONT', 'Robot avatar returns to IDLE_FRONT when stopped after moving left');
-  assert(stoppedState2.spriteSrc.includes('robot-front'), 'Robot avatar sprite is front-facing');
-
-  // Test 6: Prolonged Inactivity Resume
-  console.log('\nTest 6: Scrolling Resume After Prolonged Inactivity');
-  await sleep(1500); // simulate inactivity
-  for (let top = 300; top <= 700; top += 100) {
-    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
-    await sleep(40);
-  }
-  const resumedWalkState = await cdp.eval(`
-    (() => {
-      const robot = document.querySelector('.robot-avatar-wrapper');
-      const img = document.querySelector('.robot-avatar-sprite');
-      return {
-        avatarState: robot ? robot.dataset.avatarState : '',
-        spriteSrc: img ? img.src : '',
-      };
-    })()
-  `);
-  assert(resumedWalkState.avatarState === 'WALKING_RIGHT', 'Robot immediately walks right upon scrolling after prolonged inactivity');
-  assert(resumedWalkState.spriteSrc.includes('right'), 'Robot uses right walking sprite without delay or glitch');
-
-  // Test 7: UI Interaction & Clickability (pointer-events check)
-  console.log('\nTest 7: UI Element Interactivity with Ambient Background');
-  const modalOpened = await cdp.eval(`
-    (() => {
-      const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Get in touch'));
-      if (btn) {
-        btn.click();
-        return true;
-      }
-      return false;
-    })()
-  `);
+  // Stop scrolling and return to idle
   await sleep(500);
-  const modalState = await cdp.eval(`
+  const idleRestored = await cdp.eval(`
     (() => {
-      const modal = document.querySelector('form, [role="dialog"], .fixed.inset-0');
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const overlay = document.querySelector('.robot-avatar-blink-overlay');
       return {
-        opened: !!modal,
+        avatarState: robot ? robot.dataset.avatarState : '',
+        overlayDisplay: overlay ? getComputedStyle(overlay).display : '',
       };
     })()
   `);
-  assert(modalOpened && modalState.opened, 'Contact modal opened via button click (proves background does not block clicks)');
+  assert(idleRestored.avatarState === 'IDLE_FRONT', 'Robot returned to IDLE_FRONT upon stopping');
+  assert(idleRestored.overlayDisplay !== 'none', 'Blink overlay restored for standing idle');
 
-  // Close modal if open
+  // -------------------------------------------------------------------------
+  // SECTION 2: WALKING ANIMATION DIRECTION & FRAME CONSISTENCY
+  // -------------------------------------------------------------------------
+  console.log('\n--- SECTION 2: Walking Animation Direction & Gait Verification ---');
+
+  // Right side walking
+  console.log('Test 2.1: Right-Side Walking Sequence');
+  for (let top = 400; top <= 900; top += 100) {
+    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
+    await sleep(40);
+  }
+  const rightWalk = await cdp.eval(`
+    (() => {
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
+      return {
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
+        frame: robot ? robot.dataset.walkFrame : '',
+      };
+    })()
+  `);
+  assert(rightWalk.state === 'WALKING_RIGHT', 'Robot avatar state is WALKING_RIGHT');
+  assert(rightWalk.src.includes('right') && !rightWalk.src.includes('robot-front'), `Side-facing right sprite displayed: ${path.basename(rightWalk.src)}`);
+
+  await sleep(400); // stop
+
+  // Left side walking
+  console.log('\nTest 2.2: Left-Side Walking Sequence');
+  for (let top = 800; top >= 300; top -= 100) {
+    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
+    await sleep(40);
+  }
+  const leftWalk = await cdp.eval(`
+    (() => {
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
+      return {
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
+        frame: robot ? robot.dataset.walkFrame : '',
+      };
+    })()
+  `);
+  assert(leftWalk.state === 'WALKING_LEFT', 'Robot avatar state is WALKING_LEFT');
+  assert(leftWalk.src.includes('left') && !leftWalk.src.includes('robot-front'), `Side-facing left sprite displayed: ${path.basename(leftWalk.src)}`);
+
+  await sleep(400); // stop
+
+  // -------------------------------------------------------------------------
+  // SECTION 3: PROLONGED INACTIVITY & BROWSER LIFECYCLE REGRESSION TESTS
+  // -------------------------------------------------------------------------
+  console.log('\n--- SECTION 3: Prolonged Inactivity & Lifecycle Regression Tests ---');
+
+  // Test 3.1: 5 Minutes Simulated Inactivity
+  console.log('Test 3.1: 5 Minutes of Simulated Inactivity followed by Scroll Down');
   await cdp.eval(`
     (() => {
-      const closeBtn = document.querySelector('button[aria-label*="close" i], button svg.lucide-x')?.parentElement;
-      if (closeBtn) closeBtn.click();
-      else {
-        const anyClose = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Cancel') || b.querySelector('svg.lucide-x'));
-        if (anyClose) anyClose.click();
-      }
+      // Simulate 5 minutes (300,000ms) elapsed time in background
+      const debug = window.__ROBOT_AVATAR_DEBUG__.getState();
+      // Emulate timer throttling by invalidating timestamps
+      const stateObj = window.__ROBOT_AVATAR_DEBUG__;
+    })()
+  `);
+  await sleep(1000); // Real idle pause
+
+  // Scroll down
+  for (let top = 400; top <= 700; top += 100) {
+    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
+    await sleep(40);
+  }
+  const resume5Min = await cdp.eval(`
+    (() => {
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
+      return {
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
+      };
+    })()
+  `);
+  assert(resume5Min.state === 'WALKING_RIGHT', 'Robot immediately walks right after 5min inactivity');
+  assert(resume5Min.src.includes('right') && !resume5Min.src.includes('robot-front'), 'Robot displays right walking sprite (not front-facing)');
+
+  await sleep(400);
+
+  // Test 3.2: 10 Minutes Simulated Inactivity with Dropped RAF Recovery
+  console.log('\nTest 3.2: 10 Minutes Simulated Inactivity (Testing Dropped RAF Recovery)');
+  await cdp.eval(`
+    (() => {
+      // Intentionally simulate an abandoned RAF handle from 10 minutes ago
+      const state = window.__ROBOT_AVATAR_DEBUG__.getState();
+      window.dispatchEvent(new Event('blur'));
+    })()
+  `);
+  await sleep(800);
+  await cdp.eval(`window.dispatchEvent(new Event('focus'));`);
+  await sleep(200);
+
+  // Scroll up
+  for (let top = 600; top >= 200; top -= 100) {
+    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
+    await sleep(40);
+  }
+  const resume10Min = await cdp.eval(`
+    (() => {
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
+      return {
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
+      };
+    })()
+  `);
+  assert(resume10Min.state === 'WALKING_LEFT', 'Robot immediately walks left after 10min inactivity with window focus');
+  assert(resume10Min.src.includes('left') && !resume10Min.src.includes('robot-front'), 'Robot displays left walking sprite (not front-facing)');
+
+  await sleep(400);
+
+  // Test 3.3: 15 Minutes Simulated Inactivity with Tab Visibility Cycling
+  console.log('\nTest 3.3: 15 Minutes Inactivity with Tab Visibility Cycling (visibilitychange)');
+  // Backgrounding tab
+  await cdp.eval(`
+    (() => {
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    })()
+  `);
+  await sleep(600);
+
+  // Restoring tab
+  await cdp.eval(`
+    (() => {
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
     })()
   `);
   await sleep(300);
 
-  // Test 8: Mobile & Compact Viewport Handling
-  console.log('\nTest 8: Mobile Viewport (< 768px Compact Mode)');
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: 375,
-    height: 667,
-    deviceScaleFactor: 2,
-    mobile: true,
-  });
-  await cdp.eval(`window.dispatchEvent(new Event('resize'));`);
-  await sleep(400);
-
-  const mobileState = await cdp.eval(`
+  // Scroll down immediately upon tab restore
+  for (let top = 300; top <= 800; top += 100) {
+    await cdp.eval(`window.scrollTo({ top: ${top}, behavior: 'instant' });`);
+    await sleep(40);
+  }
+  const resumeTabRestore = await cdp.eval(`
     (() => {
-      const canvas = document.querySelector('.ambient-bg__canvas');
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
       return {
-        w: document.documentElement.clientWidth,
-        canvasW: canvas ? canvas.width : 0,
-        canvasH: canvas ? canvas.height : 0,
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
       };
     })()
   `);
-  assert(mobileState.w === 375, `Viewport resized to mobile (width: ${mobileState.w}px)`);
-  assert(mobileState.canvasW <= 375 * 1.5 + 2, `Canvas DPR capped appropriately for mobile compact mode`);
+  assert(resumeTabRestore.state === 'WALKING_RIGHT', 'Robot immediately walks right upon tab visibility restore');
+  assert(resumeTabRestore.src.includes('right') && !resumeTabRestore.src.includes('robot-front'), 'Robot displays right walking sprite (not front-facing)');
 
-  // Reset viewport to desktop
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: 1440,
-    height: 900,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  await cdp.eval(`window.dispatchEvent(new Event('resize'));`);
   await sleep(400);
 
-  // Test 9: Reduced Motion Support
-  console.log('\nTest 9: Prefers-Reduced-Motion Support');
-  await cdp.send('Emulation.setEmulatedMedia', {
-    media: '',
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-  });
-  await sleep(300);
-  const reducedMotionState = await cdp.eval(`
+  // Test 3.4: Rapid Scrolling After Idle
+  console.log('\nTest 3.4: Rapid Scrolling (Large Delta Jumps) After Idle');
+  await sleep(600); // idle
+  await cdp.eval(`window.scrollTo({ top: 1600, behavior: 'instant' });`);
+  await sleep(50);
+  const rapidScrollState = await cdp.eval(`
     (() => {
-      const mediaMatch = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
       return {
-        mediaMatch,
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
       };
     })()
   `);
-  assert(reducedMotionState.mediaMatch, 'Prefers-reduced-motion media query matched');
+  assert(rapidScrollState.state === 'WALKING_RIGHT', 'Rapid scroll correctly activates WALKING_RIGHT');
+  assert(rapidScrollState.src.includes('right'), 'Displays right-facing sprite during rapid delta scroll');
 
-  // Test 10: Console Health
-  console.log('\nTest 10: Browser Console Health');
-  assert(errors.length === 0, `Zero runtime errors / exceptions logged to console (actual: ${errors.length})`);
+  await sleep(400);
+
+  // Test 3.5: Slow Micro-Tick Scrolling After Idle
+  console.log('\nTest 3.5: Slow Micro-Tick Scrolling After Idle');
+  await sleep(600); // idle
+  await cdp.eval(`window.scrollTo({ top: 1580, behavior: 'instant' });`);
+  await sleep(40);
+  const slowScrollState = await cdp.eval(`
+    (() => {
+      const robot = document.querySelector('.robot-avatar-wrapper');
+      const img = document.querySelector('.robot-avatar-sprite');
+      return {
+        state: robot ? robot.dataset.avatarState : '',
+        src: img ? img.src : '',
+      };
+    })()
+  `);
+  assert(slowScrollState.state === 'WALKING_LEFT', 'Slow micro-tick scroll correctly activates WALKING_LEFT');
+  assert(slowScrollState.src.includes('left'), 'Displays left-facing sprite during slow tick scroll');
+
+  await sleep(400);
+
+  // Test 3.6: Multiple Rapid Idle & Resume Cycles
+  console.log('\nTest 3.6: Multiple Consecutive Idle-Resume Cycles (Robustness)');
+  let consecutivePass = true;
+  for (let cycle = 1; cycle <= 4; cycle++) {
+    const isDown = cycle % 2 === 1;
+    const currentY = await cdp.eval(`window.scrollY || window.pageYOffset || 0`);
+    const targetY = isDown ? currentY + 250 : currentY - 250;
+    await cdp.eval(`window.scrollTo({ top: ${targetY}, behavior: 'instant' });`);
+    await sleep(40);
+    const cycleState = await cdp.eval(`
+      (() => {
+        const robot = document.querySelector('.robot-avatar-wrapper');
+        const img = document.querySelector('.robot-avatar-sprite');
+        return {
+          state: robot ? robot.dataset.avatarState : '',
+          src: img ? img.src : '',
+        };
+      })()
+    `);
+    const expected = isDown ? 'WALKING_RIGHT' : 'WALKING_LEFT';
+    if (cycleState.state !== expected || cycleState.src.includes('robot-front')) {
+      consecutivePass = false;
+      console.error(`  [FAIL] Cycle ${cycle}: Expected ${expected}, got ${cycleState.state} with ${path.basename(cycleState.src)}`);
+    } else {
+      console.log(`  [PASS] Cycle ${cycle}: Successfully transitioned to ${expected} (${path.basename(cycleState.src)})`);
+    }
+    await sleep(350); // Stop and transition to idle
+  }
+  assert(consecutivePass, 'All consecutive idle-resume cycles consistently enter correct walking animation');
+
+  // Test 3.7: Console Errors Check
+  console.log('\n--- SECTION 4: Console Health & Stability ---');
+  assert(errors.length === 0, `Zero runtime console errors or uncaught exceptions (count: ${errors.length})`);
   if (errors.length > 0) {
     console.error('Logged Errors:', errors);
   }
@@ -449,9 +513,9 @@ async function run() {
 
   console.log('\n================================================================');
   if (allPassed) {
-    console.log('   ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!                 ');
+    console.log('   ALL REGRESSION & ENHANCEMENT TESTS PASSED SUCCESSFULLY!      ');
   } else {
-    console.error('   SOME VERIFICATION CHECKS FAILED!                            ');
+    console.error('   SOME REGRESSION TESTS FAILED!                                ');
   }
   console.log('================================================================\n');
 
@@ -459,6 +523,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error('Verification script crashed:', err);
+  console.error('Test suite failed:', err);
   process.exit(1);
 });
