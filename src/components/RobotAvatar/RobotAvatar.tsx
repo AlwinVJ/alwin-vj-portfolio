@@ -34,6 +34,7 @@ export const RobotAvatarComponent: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
+  const blinkOverlayRef = useRef<HTMLDivElement>(null);
 
   const stateRef = useRef({
     currentState: AvatarState.IDLE_FRONT,
@@ -46,6 +47,8 @@ export const RobotAvatarComponent: React.FC = () => {
     activityToken: 0, // Monotonically increasing session ID to prevent stale timer callbacks
     stopTimer: null as number | null,
     rafId: null as number | null,
+    blinkTimer: null as number | null,
+    blinkActive: false,
     prefersReducedMotion: false,
     lastShadowKey: '',
   });
@@ -150,11 +153,78 @@ export const RobotAvatarComponent: React.FC = () => {
     /**
      * Deterministic State Machine Transition Function
      */
+    const cancelBlink = () => {
+      if (state.blinkTimer !== null) {
+        clearTimeout(state.blinkTimer);
+        state.blinkTimer = null;
+      }
+      state.blinkActive = false;
+      if (blinkOverlayRef.current) {
+        blinkOverlayRef.current.classList.remove('is-blinking');
+      }
+    };
+
+    const triggerBlink = () => {
+      // Blinking strictly operates when standing idle front, tab is visible, and motion is not reduced
+      if (
+        state.currentState !== AvatarState.IDLE_FRONT ||
+        document.hidden ||
+        state.prefersReducedMotion
+      ) {
+        cancelBlink();
+        return;
+      }
+
+      state.blinkActive = true;
+      if (blinkOverlayRef.current) {
+        blinkOverlayRef.current.classList.add('is-blinking');
+      }
+
+      // Blink animation lasts 240ms in CSS
+      window.setTimeout(() => {
+        if (!state.blinkActive) return;
+        state.blinkActive = false;
+        if (blinkOverlayRef.current) {
+          blinkOverlayRef.current.classList.remove('is-blinking');
+        }
+
+        // 12% probability of a natural quick double-blink for character expressiveness
+        const isDoubleBlink = Math.random() < 0.12;
+        if (isDoubleBlink && state.currentState === AvatarState.IDLE_FRONT && !document.hidden) {
+          state.blinkTimer = window.setTimeout(() => {
+            triggerBlink();
+          }, 150);
+        } else {
+          scheduleNextBlink();
+        }
+      }, 240);
+    };
+
+    const scheduleNextBlink = (minMs = 3200, maxMs = 6500) => {
+      cancelBlink();
+      if (
+        state.currentState !== AvatarState.IDLE_FRONT ||
+        document.hidden ||
+        state.prefersReducedMotion
+      ) {
+        return;
+      }
+      const delay = minMs + Math.random() * (maxMs - minMs);
+      state.blinkTimer = window.setTimeout(triggerBlink, delay);
+    };
+
     const setAvatarState = (newState: AvatarState) => {
       if (state.currentState === newState) return;
 
       const prevState = state.currentState;
       state.currentState = newState;
+
+      // Handle eye blinking transition: strictly cancel when moving, resume when idle front
+      if (newState !== AvatarState.IDLE_FRONT) {
+        cancelBlink();
+      } else {
+        scheduleNextBlink(2200, 4500);
+      }
 
       // When starting a new walk cycle from IDLE_FRONT, always start on Contact Frame 0
       if (prevState === AvatarState.IDLE_FRONT && newState !== AvatarState.IDLE_FRONT) {
@@ -244,6 +314,7 @@ export const RobotAvatarComponent: React.FC = () => {
       // Increment monotonic activity session token for this interaction
       const currentToken = ++state.activityToken;
       state.lastActivityTime = Date.now();
+      cancelBlink();
 
       // If motion is reduced, keep in IDLE_FRONT
       if (state.prefersReducedMotion) {
@@ -369,6 +440,7 @@ export const RobotAvatarComponent: React.FC = () => {
       wrapperRef.current.style.transform = `translate3d(${state.currentX.toFixed(1)}px, 0px, 0)`;
     }
     applyFrameVisuals();
+    scheduleNextBlink(2000, 4000);
 
     // 8. Temporary Animation Diagnostics on window (inspectable via DevTools)
     (window as any).__ROBOT_AVATAR_DEBUG__ = {
@@ -382,6 +454,7 @@ export const RobotAvatarComponent: React.FC = () => {
             : 'idle',
         isAnimating: state.rafId !== null,
         isDocumentVisible: !document.hidden,
+        isBlinking: state.blinkActive,
         currentFrame: state.walkFrameIndex,
         lastActivity: state.lastActivityTime,
         lastScrollY: state.lastScrollY,
@@ -391,6 +464,7 @@ export const RobotAvatarComponent: React.FC = () => {
         targetX: state.targetX,
         domSrc: imgRef.current ? imgRef.current.src : null,
       }),
+      triggerBlink: () => triggerBlink(),
       resetToIdle: () => {
         state.activityToken++;
         if (state.stopTimer !== null) {
@@ -406,6 +480,7 @@ export const RobotAvatarComponent: React.FC = () => {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      cancelBlink();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -440,6 +515,76 @@ export const RobotAvatarComponent: React.FC = () => {
           loading="eager"
           decoding="async"
         />
+        {/* Natural Idle Eye Blinking Overlay */}
+        <div
+          ref={blinkOverlayRef}
+          className="robot-avatar-blink-overlay"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 406 460"
+            className="robot-avatar-blink-svg"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <defs>
+              <clipPath id="robot-left-eye-clip">
+                <circle cx="112.5" cy="120" r="54.5" />
+              </clipPath>
+              <clipPath id="robot-right-eye-clip">
+                <circle cx="286.5" cy="120" r="54.5" />
+              </clipPath>
+              <linearGradient id="robot-eyelid-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F4F6F9" />
+                <stop offset="45%" stopColor="#E2E6EE" />
+                <stop offset="100%" stopColor="#CCD2DD" />
+              </linearGradient>
+            </defs>
+
+            {/* Left Eyelid */}
+            <g clipPath="url(#robot-left-eye-clip)">
+              <g className="robot-eyelid robot-eyelid-left">
+                <circle cx="112.5" cy="120" r="55" fill="url(#robot-eyelid-grad)" />
+                {/* Cute closed-eye seam curve */}
+                <path
+                  d="M 83 120 Q 112.5 137 142 120"
+                  fill="none"
+                  stroke="#383D47"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 84 121 Q 112.5 138 141 121"
+                  fill="none"
+                  stroke="#CAD0DD"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </g>
+            </g>
+
+            {/* Right Eyelid */}
+            <g clipPath="url(#robot-right-eye-clip)">
+              <g className="robot-eyelid robot-eyelid-right">
+                <circle cx="286.5" cy="120" r="55" fill="url(#robot-eyelid-grad)" />
+                {/* Cute closed-eye seam curve */}
+                <path
+                  d="M 257 120 Q 286.5 137 316 120"
+                  fill="none"
+                  stroke="#383D47"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 258 121 Q 286.5 138 315 121"
+                  fill="none"
+                  stroke="#CAD0DD"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
     </aside>
   );
