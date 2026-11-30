@@ -77,7 +77,23 @@ const AmbientBackgroundComponent: React.FC = () => {
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = motionQuery.matches;
-    let palette: Palette = document.documentElement.classList.contains('dark') ? DARK : LIGHT;
+
+    // Determine initial palette synchronised with localStorage and document classes
+    const getActivePalette = (): Palette => {
+      const root = document.documentElement;
+      if (root.classList.contains('dark') || root.getAttribute('data-theme') === 'dark') {
+        return DARK;
+      }
+      if (root.getAttribute('data-theme') === 'light') {
+        return LIGHT;
+      }
+      const savedTheme = localStorage.getItem('portfolio-theme');
+      if (savedTheme === 'light') return LIGHT;
+      if (savedTheme === 'dark') return DARK;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK : LIGHT;
+    };
+
+    let palette: Palette = getActivePalette();
 
     let w = 0;
     let h = 0;
@@ -404,7 +420,7 @@ const AmbientBackgroundComponent: React.FC = () => {
       startLoop();
     };
     const themeObserver = new MutationObserver(() => {
-      palette = document.documentElement.classList.contains('dark') ? DARK : LIGHT;
+      palette = getActivePalette();
       gradCache.clear();
       render(performance.now());
     });
