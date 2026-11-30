@@ -89,6 +89,7 @@ html[data-theme="light"] .ambient-bg {
   position: absolute;
   inset: 0;
   display: block;
+  transform: translateZ(0);
 }
 
 /* Veil: vignette, header blend, and a calm band at the bottom edge */
