@@ -3,15 +3,18 @@ import { Sun, Moon } from 'lucide-react';
 
 export const ThemeToggle: React.FC = () => {
   const [isDark, setIsDark] = useState<boolean>(() => {
-    // Check localStorage or system preference
+    // Check saved user preference; always default to dark mode when unset
     if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('portfolio-theme');
-      if (savedTheme) {
-        return savedTheme === 'dark';
+      try {
+        const savedTheme = localStorage.getItem('portfolio-theme');
+        if (savedTheme === 'light') {
+          return false;
+        }
+      } catch {
+        // Ignore storage access errors and fall back to dark mode
       }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    return true; // Default to dark terminal theme
+    return true;
   });
 
   useEffect(() => {
