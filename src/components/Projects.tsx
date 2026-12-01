@@ -1,6 +1,7 @@
 import React from 'react';
 import { Github, Globe } from 'lucide-react';
 import { projects } from '../data/projects';
+import './Projects.css';
 
 const renderFeature = (feature: string) => {
   const match = feature.match(/^\*\*(.*?)\*\*(.*)$/);
@@ -9,10 +10,10 @@ const renderFeature = (feature: string) => {
     const isEddie = title.toLowerCase().includes('eddie');
     return (
       <>
-        <strong className="font-semibold text-neutral-900 dark:text-[#D8FFE8]">
+        <strong className="font-semibold project-card__heading">
           {isEddie ? (
             <>
-              <span className="text-[#15803D] dark:text-[#00E676] font-bold">Eddie</span>
+              <span className="project-card__category font-bold">Eddie</span>
               {title.replace(/^Eddie/, '')}
             </>
           ) : (
@@ -37,29 +38,29 @@ export const Projects: React.FC = () => {
         {projects.map((project, index) => (
           <article
             key={project.id}
-            className={`flex flex-col justify-between h-full rounded-lg border p-5 sm:p-6 transition-colors duration-200 bg-white/90 dark:bg-[#061A10]/95 border-[#E5E7EB] dark:border-[rgba(0,230,118,0.2)] hover:border-[#15803D]/60 dark:hover:border-[rgba(0,230,118,0.5)] ${
+            className={`project-card flex flex-col justify-between h-full rounded-lg border p-5 sm:p-6 transition-colors duration-200 ${
               index === 2 ? 'md:col-span-2 lg:col-span-1' : ''
             }`}
           >
             {/* Top Content: Category, Title, Description, and Features */}
             <div className="space-y-3.5">
-              <span className="inline-block text-[11px] font-semibold tracking-wider uppercase text-[#15803D] dark:text-[#00E676]">
+              <span className="project-card__category inline-block text-[11px] font-semibold tracking-wider uppercase">
                 {project.category}
               </span>
 
-              <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-[#D8FFE8] leading-snug">
+              <h3 className="project-card__heading text-sm sm:text-base font-bold leading-snug">
                 {project.title}
               </h3>
 
-              <p className="text-xs sm:text-[13px] text-neutral-600 dark:text-[#B8DCC8] leading-relaxed">
+              <p className="project-card__body text-xs sm:text-[13px] leading-relaxed">
                 {project.description}
               </p>
 
               <div className="space-y-2 pt-1">
-                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-[#D8FFE8]">
+                <h4 className="project-card__heading text-[11px] font-semibold uppercase tracking-wider">
                   Key Features
                 </h4>
-                <ul className="space-y-1.5 pl-4 list-disc list-outside marker:text-[#15803D] dark:marker:text-[#00E676] text-xs sm:text-[13px] text-neutral-600 dark:text-[#B8DCC8] leading-relaxed">
+                <ul className="project-card__list space-y-1.5 pl-4 list-disc list-outside text-xs sm:text-[13px] leading-relaxed">
                   {project.features.map((feature, fIdx) => (
                     <li key={fIdx} className="pl-1">
                       {renderFeature(feature)}
@@ -70,12 +71,12 @@ export const Projects: React.FC = () => {
             </div>
 
             {/* Bottom Content: Tech Badges and Icon Links */}
-            <div className="mt-6 pt-4 border-t border-[#E5E7EB] dark:border-[rgba(0,230,118,0.2)] space-y-4">
+            <div className="project-card__divider mt-6 pt-4 border-t space-y-4">
               <div className="flex flex-wrap gap-1.5">
                 {project.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="px-2 py-0.5 text-[11px] font-mono rounded bg-white dark:bg-[rgba(0,230,118,0.06)] border border-[#E5E7EB] dark:border-[rgba(0,230,118,0.2)] text-neutral-700 dark:text-[#B8DCC8]"
+                    className="project-card__tag px-2 py-0.5 text-[11px] font-mono rounded border"
                   >
                     {tech}
                   </span>
@@ -83,7 +84,7 @@ export const Projects: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-[#83A995]">
+                <span className="project-card__muted text-[11px] font-semibold uppercase tracking-wider">
                   Links
                 </span>
                 <div className="flex items-center gap-2">
@@ -94,7 +95,7 @@ export const Projects: React.FC = () => {
                       rel="noopener noreferrer"
                       aria-label={`View Source Code for ${project.title}`}
                       title="View Source Code"
-                      className="p-1.5 rounded text-neutral-600 dark:text-[#B8DCC8] hover:text-[#15803D] dark:hover:text-[#00FF88] hover:bg-neutral-200/50 dark:hover:bg-[rgba(0,230,118,0.12)] focus:outline-none focus:ring-2 focus:ring-[#15803D] dark:focus:ring-[#00E676] transition-colors"
+                      className="project-card__link p-1.5 rounded transition-colors"
                     >
                       <Github size={18} aria-hidden="true" />
                     </a>
@@ -106,7 +107,7 @@ export const Projects: React.FC = () => {
                       rel="noopener noreferrer"
                       aria-label={`Live Demo for ${project.title}`}
                       title="Live Demo"
-                      className="p-1.5 rounded text-neutral-600 dark:text-[#B8DCC8] hover:text-[#15803D] dark:hover:text-[#00FF88] hover:bg-neutral-200/50 dark:hover:bg-[rgba(0,230,118,0.12)] focus:outline-none focus:ring-2 focus:ring-[#15803D] dark:focus:ring-[#00E676] transition-colors"
+                      className="project-card__link p-1.5 rounded transition-colors"
                     >
                       <Globe size={18} aria-hidden="true" />
                     </a>
