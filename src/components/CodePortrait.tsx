@@ -15,7 +15,7 @@ export const CodePortrait: React.FC<CodePortraitProps> = ({ className = '' }) =>
       <img
         src={profileCardDark}
         alt="Alwin V J - Data Scientist & Full Stack Developer"
-        className="w-auto max-w-full max-h-[340px] sm:max-h-[360px] lg:max-h-[355px] xl:max-h-[380px] h-auto object-contain select-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
+        className="w-auto max-w-full max-h-[270px] sm:max-h-[300px] md:max-h-[310px] lg:max-h-[326px] h-auto object-contain select-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
         loading="eager"
         decoding="async"
       />

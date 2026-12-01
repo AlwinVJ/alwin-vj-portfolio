@@ -83,9 +83,9 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
         </div>
 
-        {/* Center-Right Column: Theme-specific Profile Image (Moved horizontally towards the right, closer to badges) */}
-        <div className="shrink-0 flex items-center justify-center w-[280px] sm:w-[330px] md:w-[360px] lg:w-[380px] xl:w-[420px] pt-2 lg:pt-0 lg:ml-auto">
-          <CodePortrait className="w-full" />
+        {/* Center-Right Column: Profile Card sized proportionally and aligned with Introduction bounds */}
+        <div className="shrink-0 flex items-center justify-center w-[240px] sm:w-[265px] md:w-[275px] lg:w-auto lg:self-start pt-2 lg:pt-0 lg:ml-auto">
+          <CodePortrait className="w-full lg:w-auto" />
         </div>
 
         {/* Right Column: Professional Role Badges (Positions above Education timeline location on wide desktop) */}
