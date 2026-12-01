@@ -84,7 +84,7 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* Center-Right Column: Profile Card sized proportionally and aligned with Introduction bounds */}
-        <div className="shrink-0 flex items-center justify-center w-[240px] sm:w-[265px] md:w-[275px] lg:w-auto lg:self-start pt-2 lg:pt-0 lg:ml-auto">
+        <div className="shrink-0 flex items-center justify-center w-[220px] sm:w-[248px] md:w-[258px] lg:w-auto lg:self-start pt-2 lg:pt-0 lg:ml-auto">
           <CodePortrait className="w-full lg:w-auto" />
         </div>
 
