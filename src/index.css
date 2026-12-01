@@ -6,7 +6,6 @@
   :root {
     --bg-main: #FFFFFF;
     --bg-secondary: #F5F7F5;
-    --bg-card: #FFFFFF;
     --text-primary: #111827;
     --text-secondary: #4B5563;
     --text-muted: #6B7280;
@@ -23,7 +22,6 @@
   .dark, [data-theme="dark"] {
     --bg-main: #020D08;
     --bg-secondary: #04150C;
-    --bg-card: #061A10;
     --text-primary: #D8FFE8;
     --text-secondary: #B8DCC8;
     --text-muted: #83A995;

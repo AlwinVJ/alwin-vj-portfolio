@@ -1,4 +1,4 @@
-/* Theme-independent Dark-Mode Project Card Tokens */
+/* Canonical Theme-Independent Project Card Styles (Single Source of Truth) */
 .project-card {
   --project-card-bg: #061A10;
   --project-card-border: rgba(0, 230, 118, 0.2);
@@ -13,13 +13,8 @@
   --project-card-link-active-bg: rgba(0, 230, 118, 0.18);
 
   background-color: var(--project-card-bg);
-  border-color: var(--project-card-border);
+  border: 1px solid var(--project-card-border);
   color: var(--project-card-body);
-}
-
-.dark .project-card {
-  /* Preserve original 95% backdrop subtlety on the dark Computational Terrain */
-  --project-card-bg: rgba(6, 26, 16, 0.95);
 }
 
 .project-card:hover {
@@ -47,12 +42,12 @@
 }
 
 .project-card__divider {
-  border-color: var(--project-card-border);
+  border-top: 1px solid var(--project-card-border);
 }
 
 .project-card__tag {
   background-color: var(--project-card-tag-bg);
-  border-color: var(--project-card-border);
+  border: 1px solid var(--project-card-border);
   color: var(--project-card-body);
 }
 
