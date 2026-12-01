@@ -17,7 +17,7 @@ export const CodePortrait: React.FC<CodePortraitProps> = ({ className = '' }) =>
       <img
         src={profileCardDark}
         alt="Alwin V J - Data Scientist & Full Stack Developer (Dark Mode)"
-        className="hidden dark:block w-auto max-w-full max-h-[340px] sm:max-h-[360px] lg:max-h-[355px] xl:max-h-[380px] h-auto object-contain select-none transition-opacity duration-300"
+        className="hidden dark:block w-auto max-w-full max-h-[340px] sm:max-h-[360px] lg:max-h-[355px] xl:max-h-[380px] h-auto object-contain select-none transition-opacity duration-300 drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
         loading="eager"
         decoding="async"
       />
@@ -26,7 +26,7 @@ export const CodePortrait: React.FC<CodePortraitProps> = ({ className = '' }) =>
       <img
         src={profileCardLight}
         alt="Alwin V J - Data Scientist & Full Stack Developer (Light Mode)"
-        className="block dark:hidden w-auto max-w-full max-h-[340px] sm:max-h-[360px] lg:max-h-[355px] xl:max-h-[380px] h-auto object-contain select-none transition-opacity duration-300"
+        className="block dark:hidden w-auto max-w-full max-h-[340px] sm:max-h-[360px] lg:max-h-[355px] xl:max-h-[380px] h-auto object-contain select-none transition-opacity duration-300 drop-shadow-[0_12px_28px_rgba(15,23,42,0.12)]"
         loading="eager"
         decoding="async"
       />
