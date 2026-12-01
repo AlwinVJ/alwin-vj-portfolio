@@ -32,9 +32,9 @@ export const Hero: React.FC<HeroProps> = ({
   const resolvedResumePath = resumePath || defaultResumePath;
   return (
     <section id="home" className="pt-6 sm:pt-10 pb-4 scroll-mt-20">
-      <div className="relative flex flex-col lg:flex-row items-center justify-start gap-8 lg:gap-8 xl:gap-10">
+      <div className="relative flex flex-col lg:flex-row items-center justify-start gap-8 lg:gap-5 xl:gap-6">
         {/* Left Column: Introduction, Buttons, and Social Links */}
-        <div className="w-full lg:w-[500px] xl:w-[540px] shrink-0 space-y-4.5 sm:space-y-5">
+        <div className="w-full lg:flex-1 lg:min-w-0 space-y-4.5 sm:space-y-5">
           {/* Name & Title */}
           <div className="flex flex-wrap items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-[#D8FFE8] font-mono">
@@ -43,13 +43,13 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Main Headline */}
-          <h2 className="text-[15px] sm:text-base lg:text-[16px] xl:text-[17px] font-semibold text-neutral-800 dark:text-[#D8FFE8] font-mono leading-snug tracking-tight whitespace-normal sm:whitespace-nowrap">
+          <h2 className="text-[15px] sm:text-base lg:text-[16px] xl:text-[17px] font-semibold text-neutral-800 dark:text-[#D8FFE8] font-mono leading-snug tracking-tight whitespace-normal sm:whitespace-nowrap lg:whitespace-normal xl:whitespace-nowrap">
             Builder. Problem-solver. Lifelong learner.
           </h2>
 
           {/* Bio Description */}
           <p className="text-[13px] sm:text-sm lg:text-[14.5px] xl:text-[15px] leading-relaxed text-neutral-600 dark:text-[#B8DCC8] font-mono text-justify">
-            I'm a Data Scientist and AI Engineer who thrives on closing the gap between "it works on my machine" and "it works for everyone." I'm hands-on and curious, and I care about reliable software. I learn in public through open-source labs, turning every project into something others can learn from too.
+            I'm a Data Scientist and AI Engineer driven by the challenge of turning ideas into practical, reliable solutions. I enjoy working across the AI and machine learning landscape, experimenting with new technologies, and building systems that go beyond simply working on my machine. I believe great engineering is about making solutions dependable, scalable, and useful in the real world. Through hands-on projects and open-source learning labs, I share what I build, document what I learn, and create resources that help others understand complex concepts through practical experience.
           </p>
 
           {/* Action Buttons */}
