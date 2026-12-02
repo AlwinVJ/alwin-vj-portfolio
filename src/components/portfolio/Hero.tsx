@@ -84,7 +84,7 @@ function SpecModuleButton({
         aria-controls="spec-panel"
         onClick={onSelect}
         className={cn(
-          "flex w-full items-center justify-center clip-chamfer-sm px-1.5 py-1.5 font-mono text-[8.5px] uppercase tracking-[0.07em] transition-colors duration-200 sm:px-2 sm:text-[9.5px]",
+          "flex w-full items-center justify-center clip-chamfer-sm px-2 py-1.5 font-mono text-[8.5px] uppercase tracking-[0.07em] transition-colors duration-200 sm:text-[9.5px]",
           active
             ? "bg-primary font-semibold text-[#051018]"
             : "bg-[#07131d]/95 text-foreground/75 hover:bg-[#0b1e2c] hover:text-primary",
@@ -103,9 +103,9 @@ function SpecialisationTabs() {
   const bottomRow = SPECIALISATIONS.slice(3, 5);
 
   return (
-    <div className="border-t border-primary/20 bg-gradient-to-b from-[#071520]/95 to-[#060e16] px-3 py-2.5">
-      <div role="tablist" aria-label="Specialisations" className="space-y-1.5">
-        <div className="grid grid-cols-3 gap-1.5">
+    <div className="border-t border-primary/20 bg-gradient-to-b from-[#071520]/95 to-[#060e16] px-3.5 py-3">
+      <div role="tablist" aria-label="Specialisations" className="space-y-2">
+        <div className="grid grid-cols-3 gap-2">
           {topRow.map((s, idx) => (
             <SpecModuleButton
               key={s.id}
@@ -115,7 +115,7 @@ function SpecialisationTabs() {
             />
           ))}
         </div>
-        <div className="flex justify-center gap-1.5">
+        <div className="flex justify-center gap-2">
           {bottomRow.map((s, idx) => {
             const actualIndex = idx + 3;
             return (
@@ -124,7 +124,7 @@ function SpecialisationTabs() {
                 item={s}
                 active={actualIndex === active}
                 onSelect={() => setActive(actualIndex)}
-                className="w-[46%] sm:w-[43%]"
+                className="w-[41%] sm:w-[37%]"
               />
             );
           })}
@@ -135,7 +135,7 @@ function SpecialisationTabs() {
         role="tabpanel"
         aria-labelledby={`spec-tab-${current.id}`}
         key={current.id}
-        className="mt-2 animate-in fade-in text-center font-mono text-[10px] leading-snug text-foreground/80 duration-300"
+        className="mt-2.5 animate-in fade-in text-center font-mono text-[10px] leading-snug text-foreground/80 duration-300"
       >
         <span className="text-primary">&gt; </span>
         {current.desc}
@@ -146,11 +146,11 @@ function SpecialisationTabs() {
 
 function Portrait() {
   return (
-    <div id="portrait-card" className="relative mx-auto w-full max-w-[366px]">
-      <div className="clip-chamfer-lg bg-primary/40 p-px shadow-[0_0_44px_-14px_rgba(53,221,235,0.28)]">
-        <div className="clip-chamfer-lg bg-[#060e16]/95">
+    <div id="portrait-card" className="relative mx-auto w-full max-w-[388px] lg:ml-auto lg:mr-0">
+      <div className="clip-chamfer-md bg-primary/40 p-px shadow-[0_0_44px_-14px_rgba(53,221,235,0.28)]">
+        <div className="clip-chamfer-md bg-[#060e16]/95">
           {/* Top perception camera bar */}
-          <div className="flex items-center justify-between border-b border-primary/25 bg-[#07111a] px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em]">
+          <div className="flex items-center justify-between border-b border-primary/25 bg-[#07111a] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em]">
             <span className="text-foreground/75">CAM_01 // PERCEPTION</span>
             <span className="inline-flex items-center gap-1.5 text-accent">
               <span className="size-1.5 animate-blink rounded-full bg-accent shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
@@ -158,28 +158,31 @@ function Portrait() {
             </span>
           </div>
 
-          {/* 4:5 Portrait Viewport with integrated real photo */}
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#060f16]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-45" />
+          {/* Dominant portrait viewport with seamless edge integration */}
+          <div className="relative aspect-[17/20] w-full overflow-hidden bg-[#060f16]">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-40" />
             <img
               src={profileCardDark}
               alt={`Portrait of ${PROFILE.name}`}
-              className="relative h-full w-full scale-[1.06] object-cover object-[50%_15%] saturate-[0.62] contrast-[1.05]"
+              className="relative h-full w-full scale-[1.05] object-cover object-[50%_14%] saturate-[0.66] contrast-[1.04]"
             />
-            {/* Seamless radial & bottom dark-navy integration veil */}
+            {/* Restrained edge & bottom integration veil */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_44%,rgba(6,14,22,0.72)_100%),linear-gradient(to_bottom,rgba(6,14,22,0.34)_0%,transparent_16%,transparent_64%,rgba(6,14,22,0.96)_100%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_48%,rgba(6,14,22,0.68)_100%),linear-gradient(to_bottom,rgba(6,14,22,0.28)_0%,transparent_14%,transparent_74%,rgba(6,14,22,0.9)_100%)]"
             />
             {/* Subtle cyan bottom HUD illumination */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-primary/20 via-primary/5 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-primary/15 via-primary/[0.04] to-transparent"
             />
-            <div aria-hidden="true" className="scanline pointer-events-none absolute inset-x-0 top-0 h-16" />
+            <div
+              aria-hidden="true"
+              className="scanline pointer-events-none absolute inset-x-0 top-0 h-10 opacity-45"
+            />
             <BBox
               label="HUMAN : 0.98"
-              className="pointer-events-none absolute left-[16%] top-[10%] h-[58%] w-[68%]"
+              className="pointer-events-none absolute left-[19%] top-[11%] h-[53%] w-[62%]"
             />
           </div>
 
@@ -193,7 +196,7 @@ function Portrait() {
               ["LAT", PROFILE.telemetry.location],
               ["MODE", PROFILE.telemetry.mode],
             ].map(([k, v]) => (
-              <div key={k} className="border-r border-primary/25 px-3 py-2 last:border-r-0">
+              <div key={k} className="border-r border-primary/25 px-4 py-2.5 last:border-r-0">
                 <dt className="text-muted-foreground">{k}</dt>
                 <dd className="mt-0.5 truncate font-medium text-foreground">{v}</dd>
               </div>
@@ -209,7 +212,7 @@ export function Hero() {
   return (
     <section id="home" className="relative overflow-hidden border-b border-border bg-tech-grid pb-20 pt-28 md:pt-36">
       <PerceptionBackdrop />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,388px)] lg:items-center lg:gap-12">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 border border-accent/40 bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-accent">
             <span className="size-1.5 animate-blink rounded-full bg-accent" />
