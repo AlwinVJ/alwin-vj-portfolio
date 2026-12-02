@@ -12,7 +12,8 @@ export interface SkillCategoryItem {
     | "webmobile"
     | "mlops"
     | "systems"
-    | "core";
+    | "core"
+    | "architecture";
   skills: string[];
 }
 
@@ -124,6 +125,19 @@ export const SKILL_CATEGORIES: SkillCategoryItem[] = [
       "Probability",
       "Data Structures",
       "System Design",
+    ],
+  },
+  {
+    code: "MOD-12",
+    title: "AI Systems & Architecture",
+    iconKey: "architecture",
+    skills: [
+      "System Design (HLD & LLD)",
+      "Retrieval-Augmented Generation (RAG)",
+      "Agentic AI & Multi-Agent Systems",
+      "Model Serving & Inference Architecture",
+      "Multimodal AI Architecture (Vision-Language Models)",
+      "Distributed Systems & Scalable AI Pipelines",
     ],
   },
 ];

@@ -5,6 +5,7 @@ import {
   Code2,
   Cpu,
   Database,
+  Network,
   Smartphone,
   Sparkles,
   Terminal,
@@ -13,7 +14,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { SKILL_CATEGORIES, type SkillCategoryItem } from "@/data/skills";
-import { cn } from "@/lib/utils";
 import { Reveal, SectionHeader } from "./primitives";
 
 const ICON_MAP: Record<SkillCategoryItem["iconKey"], LucideIcon> = {
@@ -28,6 +28,7 @@ const ICON_MAP: Record<SkillCategoryItem["iconKey"], LucideIcon> = {
   mlops: Workflow,
   systems: Terminal,
   core: Cpu,
+  architecture: Network,
 };
 
 export function Skills() {
@@ -38,19 +39,15 @@ export function Skills() {
           index="01"
           code="CAPABILITY_MATRIX"
           title="Skills"
-          note="Eleven capability modules. Each module lists its tools as tags — no invented proficiency bars."
+          note="Twelve capability modules. Each module lists its tools as tags — no invented proficiency bars."
         />
         <div className="grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
-          {SKILL_CATEGORIES.map(({ code, title, iconKey, skills }, index) => {
+          {SKILL_CATEGORIES.map(({ code, title, iconKey, skills }) => {
             const Icon = ICON_MAP[iconKey];
-            const isLast = index === SKILL_CATEGORIES.length - 1;
             return (
               <Reveal
                 key={code}
-                className={cn(
-                  "group relative border-b border-r border-border p-6 transition-colors hover:bg-card",
-                  isLast && "sm:col-span-2",
-                )}
+                className="group relative border-b border-r border-border p-6 transition-colors hover:bg-card"
               >
                 <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                   <span>{code}</span>
@@ -64,7 +61,7 @@ export function Skills() {
                 <h3 className="mt-4 text-lg font-semibold">{title}</h3>
                 <ul className="mt-5 flex min-h-16 flex-wrap content-start gap-2">
                   {skills.map((skill) => (
-                    <li key={skill} className="border border-border px-2 py-1 font-mono text-xs">
+                    <li key={skill} className="max-w-full border border-border px-2 py-1 font-mono text-xs">
                       {skill}
                     </li>
                   ))}
