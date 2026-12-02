@@ -1,3 +1,7 @@
+import aideoPreview from "@/assets/projects/aideo-preview.png";
+import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
+import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+
 export interface FeaturedProject {
   id: string;
   domain: string;
@@ -23,7 +27,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "Interactive video preview and download with audio track preservation.",
     ],
     stack: ["Python", "Streamlit", "OpenCV", "MediaPipe", "NumPy", "FFmpeg", "Streamlit Cloud"],
-    image: "",
+    image: aideoPreview,
     github: "https://github.com/AlwinVJ/videoeditor",
     demo: "https://videoeditor-bg.streamlit.app/",
   },
@@ -38,7 +42,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "User authentication, authorization, and editorial content management dashboards.",
     ],
     stack: ["Python", "Django", "SQLite", "JavaScript", "Bootstrap", "HTML5", "CSS3", "PythonAnywhere"],
-    image: "",
+    image: machinequestPreview,
     github: "https://github.com/AlwinVJ/machinequest",
     demo: "https://alwin1996.pythonanywhere.com/",
   },
@@ -53,7 +57,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "Guided modules covering missing values, outliers, distributions, correlation, and feature engineering.",
     ],
     stack: ["TypeScript", "React", "TanStack Router", "TanStack Start", "Tailwind CSS", "Vite", "GitHub Pages"],
-    image: "",
+    image: edaPythonPreview,
     github: "https://github.com/AlwinVJ/eda-with-python",
     demo: "https://alwinvj.github.io/eda-with-python/",
   },

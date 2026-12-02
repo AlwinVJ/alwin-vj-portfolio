@@ -59,28 +59,31 @@ function Thumb({ p, big = false }: { p: ArchiveProject; big?: boolean | undefine
   return (
     <div
       className={cn(
-        "group/t relative overflow-hidden border border-border bg-card",
-        big ? "aspect-[16/9]" : "aspect-[16/10]",
+        "group/t relative aspect-[16/9] overflow-hidden border border-primary/25 bg-[#060d14] transition-colors duration-300 hover:border-primary/65",
       )}
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
       {p.image ? (
         <img
           src={p.image}
           alt={p.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover/t:scale-105"
+          className={cn(
+            "relative h-full w-full object-contain transition-transform duration-500 group-hover/t:scale-[1.02]",
+            big ? "px-3 pb-4 pt-8 sm:px-4 sm:pb-5 sm:pt-9" : "px-2.5 pb-3.5 pt-7",
+          )}
         />
       ) : (
-        <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+        <div className="relative flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
           <ImageIcon className={cn("stroke-1", big ? "size-10" : "size-7")} />
           <span className="font-mono text-[10px] uppercase tracking-widest">[ Thumbnail ]</span>
         </div>
       )}
       <BBox
         label={p.category.toLowerCase()}
-        className="absolute inset-[14%] opacity-50 transition-all duration-500 group-hover/t:inset-[9%] group-hover/t:opacity-100"
+        className="pointer-events-none absolute inset-x-2.5 bottom-2.5 top-7 opacity-70 transition-all duration-500 group-hover/t:inset-x-2 group-hover/t:bottom-2 group-hover/t:opacity-100"
       />
-      <span className="absolute bottom-2 right-3 font-mono text-[10px] text-muted-foreground">{p.id}</span>
+      <span className="absolute bottom-1 right-3 font-mono text-[10px] text-muted-foreground">{p.id}</span>
     </div>
   );
 }

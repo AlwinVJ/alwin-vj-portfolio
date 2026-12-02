@@ -1,3 +1,7 @@
+import aideoPreview from "@/assets/projects/aideo-preview.png";
+import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
+import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+
 export const PROJECT_CATEGORIES = [
   "Computer Vision",
   "Full Stack / AI Platform",
@@ -32,7 +36,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     description:
       "An AI-powered video editing application using AI person segmentation to separate foreground subjects, apply adjustable background blur, or swap backgrounds with white or custom images while preserving audio.",
     stack: ["Python", "Streamlit", "OpenCV", "MediaPipe", "NumPy", "FFmpeg", "Streamlit Cloud"],
-    image: "",
+    image: aideoPreview,
     github: "https://github.com/AlwinVJ/videoeditor",
     demo: "https://videoeditor-bg.streamlit.app/",
     featured: true,
@@ -44,7 +48,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     description:
       "A technical blogging platform dedicated to publishing and exploring Artificial Intelligence, Machine Learning, Deep Learning, and Data Science articles with category filtering, search, authentication, and management dashboards.",
     stack: ["Python", "Django", "SQLite", "JavaScript", "Bootstrap", "HTML5", "CSS3", "PythonAnywhere"],
-    image: "",
+    image: machinequestPreview,
     github: "https://github.com/AlwinVJ/machinequest",
     demo: "https://alwin1996.pythonanywhere.com/",
     featured: true,
@@ -58,7 +62,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     highlight:
       "Eddie — AI Learning Assistant: Integrated AI chatbot providing context-aware answers and explanations grounded in each page's EDA content.",
     stack: ["TypeScript", "React", "TanStack Router", "TanStack Start", "Tailwind CSS", "Vite", "GitHub Pages"],
-    image: "",
+    image: edaPythonPreview,
     github: "https://github.com/AlwinVJ/eda-with-python",
     demo: "https://alwinvj.github.io/eda-with-python/",
   },

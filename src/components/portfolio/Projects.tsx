@@ -23,26 +23,29 @@ export function Projects() {
                   i % 2 !== 0 && "lg:[&>*:first-child]:order-2",
                 )}
               >
-                <div className="group relative aspect-[16/10] overflow-hidden border border-border bg-card">
+                <div className="group relative aspect-[16/9] overflow-hidden border border-primary/30 bg-[#060d14] shadow-[0_0_32px_-16px_rgba(53,221,235,0.22)] transition-colors duration-300 hover:border-primary/70">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
                   {p.image ? (
                     <img
                       src={p.image}
                       alt={p.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="relative h-full w-full object-contain px-3 pb-4 pt-8 transition-transform duration-500 group-hover:scale-[1.02] sm:px-4 sm:pb-5 sm:pt-9"
                     />
                   ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+                    <div className="relative flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
                       <ImageIcon className="size-10 stroke-1" />
                       <span className="font-mono text-xs uppercase tracking-widest">[ Project Thumbnail ]</span>
                     </div>
                   )}
                   <BBox
                     label={`${p.domain.toLowerCase()} · ${(0.91 + i * 0.03).toFixed(2)}`}
-                    className="absolute inset-[12%] opacity-60 transition-all duration-500 group-hover:inset-[8%] group-hover:opacity-100"
+                    className="pointer-events-none absolute inset-x-2.5 bottom-2.5 top-7 opacity-75 transition-all duration-500 group-hover:inset-x-2 group-hover:bottom-2 group-hover:opacity-100"
                   />
-                  <div className="scanline absolute inset-x-0 top-0 h-12 opacity-0 group-hover:opacity-100" />
-                  <span className="absolute bottom-2 right-3 font-mono text-[10px] text-muted-foreground">{p.id}</span>
+                  <div className="scanline pointer-events-none absolute inset-x-0 top-0 h-12 opacity-0 transition-opacity duration-300 group-hover:opacity-80" />
+                  <span className="absolute bottom-1 right-3 font-mono text-[10px] tracking-wider text-muted-foreground">
+                    {p.id}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
