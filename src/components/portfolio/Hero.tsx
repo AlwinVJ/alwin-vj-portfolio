@@ -84,7 +84,7 @@ function SpecModuleButton({
         aria-controls="spec-panel"
         onClick={onSelect}
         className={cn(
-          "flex w-full items-center justify-center clip-chamfer-sm px-2 py-2 font-mono text-[9px] uppercase tracking-[0.11em] transition-colors duration-200 sm:px-2.5 sm:text-[10px]",
+          "flex w-full items-center justify-center clip-chamfer-sm px-1.5 py-1.5 font-mono text-[8.5px] uppercase tracking-[0.07em] transition-colors duration-200 sm:px-2 sm:text-[9.5px]",
           active
             ? "bg-primary font-semibold text-[#051018]"
             : "bg-[#07131d]/95 text-foreground/75 hover:bg-[#0b1e2c] hover:text-primary",
@@ -103,9 +103,9 @@ function SpecialisationTabs() {
   const bottomRow = SPECIALISATIONS.slice(3, 5);
 
   return (
-    <div className="border-t border-primary/20 bg-gradient-to-b from-[#071520]/95 to-[#060e16] px-3 py-3.5 sm:px-4">
-      <div role="tablist" aria-label="Specialisations" className="space-y-2">
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+    <div className="border-t border-primary/20 bg-gradient-to-b from-[#071520]/95 to-[#060e16] px-3 py-2.5">
+      <div role="tablist" aria-label="Specialisations" className="space-y-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {topRow.map((s, idx) => (
             <SpecModuleButton
               key={s.id}
@@ -115,7 +115,7 @@ function SpecialisationTabs() {
             />
           ))}
         </div>
-        <div className="flex justify-center gap-1.5 sm:gap-2">
+        <div className="flex justify-center gap-1.5">
           {bottomRow.map((s, idx) => {
             const actualIndex = idx + 3;
             return (
@@ -124,7 +124,7 @@ function SpecialisationTabs() {
                 item={s}
                 active={actualIndex === active}
                 onSelect={() => setActive(actualIndex)}
-                className="w-[46%] sm:w-[41%]"
+                className="w-[46%] sm:w-[43%]"
               />
             );
           })}
@@ -135,7 +135,7 @@ function SpecialisationTabs() {
         role="tabpanel"
         aria-labelledby={`spec-tab-${current.id}`}
         key={current.id}
-        className="mt-2.5 animate-in fade-in text-center font-mono text-[10px] leading-relaxed text-foreground/80 duration-300"
+        className="mt-2 animate-in fade-in text-center font-mono text-[10px] leading-snug text-foreground/80 duration-300"
       >
         <span className="text-primary">&gt; </span>
         {current.desc}
@@ -146,11 +146,11 @@ function SpecialisationTabs() {
 
 function Portrait() {
   return (
-    <div className="relative mx-auto w-full max-w-[440px]">
+    <div id="portrait-card" className="relative mx-auto w-full max-w-[366px]">
       <div className="clip-chamfer-lg bg-primary/40 p-px shadow-[0_0_44px_-14px_rgba(53,221,235,0.28)]">
         <div className="clip-chamfer-lg bg-[#060e16]/95">
           {/* Top perception camera bar */}
-          <div className="flex items-center justify-between border-b border-primary/25 bg-[#07111a] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em]">
+          <div className="flex items-center justify-between border-b border-primary/25 bg-[#07111a] px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em]">
             <span className="text-foreground/75">CAM_01 // PERCEPTION</span>
             <span className="inline-flex items-center gap-1.5 text-accent">
               <span className="size-1.5 animate-blink rounded-full bg-accent shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
@@ -193,7 +193,7 @@ function Portrait() {
               ["LAT", PROFILE.telemetry.location],
               ["MODE", PROFILE.telemetry.mode],
             ].map(([k, v]) => (
-              <div key={k} className="border-r border-primary/25 px-3 py-2.5 last:border-r-0">
+              <div key={k} className="border-r border-primary/25 px-3 py-2 last:border-r-0">
                 <dt className="text-muted-foreground">{k}</dt>
                 <dd className="mt-0.5 truncate font-medium text-foreground">{v}</dd>
               </div>

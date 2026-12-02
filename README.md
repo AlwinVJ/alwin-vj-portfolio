@@ -154,7 +154,7 @@ Interested in Artificial Intelligence, Machine Learning, Data Science, Mathemati
 - **GitHub:** https://github.com/AlwinVJ
 - **LinkedIn:** www.linkedin.com/in/alwinvj
 - **Portfolio:** https://alwinvj.github.io/alwin-vj-portfolio/
-- **Email:** alwinvj05@gmail.com
+- **Email:** alwinvj.aidev@gmail.com
 
 ---
 

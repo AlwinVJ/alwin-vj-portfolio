@@ -1,42 +1,41 @@
 import { useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
 import { ArrowUpRight, Github, Globe, Linkedin, Mail, Send } from "lucide-react";
-import { CONTACT_INFO } from "@/data/contact";
+import { buildGmailComposeUrl, CONTACT_INFO } from "@/data/contact";
 import { PROFILE } from "@/data/profile";
 import { BBox, SectionHeader } from "./primitives";
 
 const EMAILJS_SERVICE_ID = import.meta.env["VITE_EMAILJS_SERVICE_ID"];
 const EMAILJS_TEMPLATE_ID = import.meta.env["VITE_EMAILJS_TEMPLATE_ID"];
 const EMAILJS_PUBLIC_KEY = import.meta.env["VITE_EMAILJS_PUBLIC_KEY"];
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_INFO.email}`;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LINKS = [
   {
     label: "Email",
     value: CONTACT_INFO.email,
-    href: `mailto:${CONTACT_INFO.email}`,
+    href: buildGmailComposeUrl(),
     icon: Mail,
-    external: false,
   },
   {
     label: CONTACT_INFO.linkedin.label,
     value: CONTACT_INFO.linkedin.value,
     href: CONTACT_INFO.linkedin.href,
     icon: Linkedin,
-    external: true,
   },
   {
     label: CONTACT_INFO.github.label,
     value: CONTACT_INFO.github.value,
     href: CONTACT_INFO.github.href,
     icon: Github,
-    external: true,
   },
   {
     label: CONTACT_INFO.twitter.label,
     value: CONTACT_INFO.twitter.value,
     href: CONTACT_INFO.twitter.href,
     icon: Globe,
-    external: true,
   },
 ] as const;
 
@@ -53,8 +52,18 @@ export function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setErrorText("Please fill in your name, email, and message.");
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedSubject = subject.trim() || "Portfolio Inquiry";
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      setErrorText("Please fill in your name, email address, and message.");
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      setErrorText("Please enter a valid email address.");
       return;
     }
 
@@ -67,16 +76,41 @@ export function Contact() {
           EMAILJS_SERVICE_ID,
           EMAILJS_TEMPLATE_ID,
           {
-            from_name: name.trim(),
-            reply_to: email.trim(),
-            subject: subject.trim() || "Portfolio inquiry",
-            message: message.trim(),
+            from_name: trimmedName,
+            reply_to: trimmedEmail,
+            subject: trimmedSubject,
+            message: trimmedMessage,
             to_email: CONTACT_INFO.email,
           },
           EMAILJS_PUBLIC_KEY,
         );
       } else {
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        const response = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            _subject: `[Portfolio] ${trimmedSubject}`,
+            _replyto: trimmedEmail,
+            _template: "table",
+            message: trimmedMessage,
+          }),
+        });
+
+        const payload = (await response.json().catch(() => null)) as
+          | { success?: boolean | string; message?: string }
+          | null;
+
+        const succeeded = payload?.success === true || payload?.success === "true";
+        if (!response.ok || !succeeded) {
+          throw new Error(
+            payload?.message || "Email delivery service rejected the transmission.",
+          );
+        }
       }
 
       setStatus("sent");
@@ -87,9 +121,14 @@ export function Contact() {
     } catch (err) {
       console.error("Failed to send message:", err);
       setStatus("error");
-      setErrorText("Transmission failed. You can also reach out directly via email.");
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
+      setErrorText(
+        `Transmission failed${detail}. Please try again or use OPEN MAIL CLIENT to compose directly in Gmail.`,
+      );
     }
   };
+
+  const gmailComposeHref = buildGmailComposeUrl(subject || "Portfolio inquiry", message || undefined);
 
   return (
     <section id="contact" className="relative bg-tech-grid py-24">
@@ -102,12 +141,12 @@ export function Contact() {
         />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <ul className="border-t border-border">
-            {LINKS.map(({ label, value, href, icon: Icon, external }) => (
+            {LINKS.map(({ label, value, href, icon: Icon }) => (
               <li key={label}>
                 <a
                   href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noreferrer" : undefined}
+                  target="_blank"
+                  rel="noreferrer"
                   className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-5 transition-colors hover:text-primary"
                 >
                   <Icon className="size-5 text-primary" />
@@ -125,7 +164,9 @@ export function Contact() {
           <BBox label="transmit" className="border border-border bg-card/70 p-6 md:p-8">
             {status === "sent" ? (
               <div role="status" className="space-y-4 py-12 text-center font-mono text-sm">
-                <p className="text-accent">&gt; Message queued. Thank you — I&apos;ll respond soon.</p>
+                <p className="text-accent">
+                  &gt; Message delivered to {CONTACT_INFO.email}. Thank you — I&apos;ll respond soon.
+                </p>
                 <button
                   type="button"
                   onClick={() => setStatus("idle")}
@@ -202,11 +243,14 @@ export function Contact() {
                     disabled={status === "submitting"}
                     className="inline-flex items-center gap-2 bg-primary px-6 py-3 font-mono text-sm uppercase tracking-wider text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
-                    {status === "submitting" ? "Transmitting…" : "Send Transmission"} <Send className="size-4" />
+                    {status === "submitting" ? "Transmitting…" : "Send Transmission"}{" "}
+                    <Send className="size-4" />
                   </button>
                   <a
-                    href={`mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(subject || "Portfolio inquiry")}`}
-                    className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground underline underline-offset-4 hover:text-primary"
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
                   >
                     Open mail client
                   </a>
