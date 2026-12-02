@@ -1,24 +1,26 @@
-export interface EducationItem {
-  id: string;
-  institution: string;
-  degree: string;
-  date: string;
-  description: string;
+export interface TimelineEntry {
+  tag: string;
+  title: string;
+  org: string;
+  period: string;
+  points: string[];
 }
 
-export const educationList: EducationItem[] = [
+export const EDUCATION_ENTRIES: TimelineEntry[] = [
   {
-    id: 'iit-madras',
-    institution: 'Indian Institute of Technology, Madras',
-    degree: 'BS in Data Science & its Applications',
-    date: 'Jan 2024 – Present',
-    description: 'Specializing in Machine Learning, Deep Learning, Generative AI and Agentic AI Systems.',
+    tag: "EDU-01",
+    title: "BS in Data Science & its Applications",
+    org: "Indian Institute of Technology, Madras",
+    period: "Jan 2024 – Present",
+    points: [
+      "Specializing in Machine Learning, Deep Learning, Generative AI and Agentic AI Systems.",
+    ],
   },
   {
-    id: 'nct',
-    institution: 'National Council of Technology and Training, Delhi',
-    degree: 'Diploma in Mobile Application Development',
-    date: 'May 2021 – Apr 2022',
-    description: 'Cross Platform Application Development using Dart and Flutter Framework.',
+    tag: "EDU-02",
+    title: "Diploma in Mobile Application Development",
+    org: "National Council of Technology and Training, Delhi",
+    period: "May 2021 – Apr 2022",
+    points: ["Cross Platform Application Development using Dart and Flutter Framework."],
   },
 ];

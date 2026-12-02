@@ -1,37 +1,27 @@
-export interface ExperienceItem {
-  id: string;
-  role: string;
-  company: string;
-  location: string;
-  date: string;
-  responsibilities: string[];
-  technologies: string[];
-}
+import type { TimelineEntry } from "./education";
 
-export const experienceList: ExperienceItem[] = [
+export const EXPERIENCE_ENTRIES: TimelineEntry[] = [
   {
-    id: 'chefintech-aiml-intern',
-    role: 'AI/ML Intern',
-    company: 'ChefInTech',
-    location: 'Kochi',
-    date: 'Jan 2024 – Aug 2024',
-    responsibilities: [
-      'Fine-tuned models to generate diet plans based on user inputs.',
-      'Handled data collection and analysis to support model development.',
-      'Optimized prompt formats for summarization, question answering, and text classification, improving response accuracy and consistency from the OpenAI API.',
+    tag: "LOG-01",
+    title: "AI/ML Intern",
+    org: "ChefInTech · Kochi",
+    period: "Jan 2024 – Aug 2024",
+    points: [
+      "Fine-tuned models to generate diet plans based on user inputs.",
+      "Handled data collection and analysis to support model development.",
+      "Optimized prompt formats for summarization, question answering, and text classification, improving response accuracy and consistency from the OpenAI API.",
+      "Technologies: Python, OpenAI API, Postman",
     ],
-    technologies: ['Python', 'OpenAI API', 'Postman'],
   },
   {
-    id: 'chefintech-flutter-developer',
-    role: 'Flutter Developer',
-    company: 'ChefInTech',
-    location: 'Kochi',
-    date: 'Jul 2023 – Aug 2024',
-    responsibilities: [
-      'Developed a cross-platform mobile application using Flutter and Dart with a Firebase backend.',
-      'Collaborated with UI/UX designers and QA testers to deliver a responsive, high-quality application.',
+    tag: "LOG-02",
+    title: "Flutter Developer",
+    org: "ChefInTech · Kochi",
+    period: "Jul 2023 – Aug 2024",
+    points: [
+      "Developed a cross-platform mobile application using Flutter and Dart with a Firebase backend.",
+      "Collaborated with UI/UX designers and QA testers to deliver a responsive, high-quality application.",
+      "Technologies: Flutter, Dart, Firebase",
     ],
-    technologies: ['Flutter', 'Dart', 'Firebase'],
   },
 ];

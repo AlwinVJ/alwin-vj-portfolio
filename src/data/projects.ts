@@ -1,61 +1,60 @@
-export interface ProjectItem {
+export interface FeaturedProject {
   id: string;
+  domain: string;
   title: string;
-  category: string;
   description: string;
-  features: string[];
-  technologies: string[];
-  liveDemoUrl: string;
-  githubUrl: string;
+  highlights: string[];
+  stack: string[];
+  image: string;
+  github: string;
+  demo: string;
 }
 
-export const projects: ProjectItem[] = [
+export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
-    id: 'aideo',
-    title: 'AIdeo — AI-Powered Video Background Editor',
-    category: 'AI / Computer Vision',
+    id: "PRJ-001",
+    domain: "AI / Computer Vision",
+    title: "AIdeo — AI-Powered Video Background Editor",
     description:
-      'An AI-powered video editing application that allows users to modify video backgrounds while preserving the foreground subject.',
-    features: [
-      'Apply background blur with adjustable intensity.',
-      'Replace video backgrounds with white or custom images.',
-      'Use AI-based person segmentation to separate subjects from backgrounds.',
-      'Preview processed videos and download the final output while preserving audio.',
+      "An AI-powered video editing application that allows users to modify video backgrounds while preserving the foreground subject — applying adjustable background blur or replacing backgrounds with white or custom images while preserving audio.",
+    highlights: [
+      "AI-based person segmentation to separate foreground subjects from backgrounds.",
+      "Adjustable background blur intensity and custom image or white backdrop replacement.",
+      "Interactive video preview and download with audio track preservation.",
     ],
-    technologies: ['Python', 'Streamlit', 'OpenCV', 'MediaPipe', 'NumPy', 'FFmpeg', 'Streamlit Cloud'],
-    liveDemoUrl: 'https://videoeditor-bg.streamlit.app/',
-    githubUrl: 'https://github.com/AlwinVJ/videoeditor',
+    stack: ["Python", "Streamlit", "OpenCV", "MediaPipe", "NumPy", "FFmpeg", "Streamlit Cloud"],
+    image: "",
+    github: "https://github.com/AlwinVJ/videoeditor",
+    demo: "https://videoeditor-bg.streamlit.app/",
   },
   {
-    id: 'machinequest',
-    title: 'MachineQuest — AI & Data Science Blogging Platform',
-    category: 'Full Stack / AI Platform',
+    id: "PRJ-002",
+    domain: "Full Stack / AI Platform",
+    title: "MachineQuest — AI & Data Science Blogging Platform",
     description:
-      'A technical blogging platform dedicated to publishing and exploring content related to Artificial Intelligence, Machine Learning, Deep Learning, and Data Science.',
-    features: [
-      'Publish and explore technical articles.',
-      'Discover content through categories and search functionality.',
-      'User authentication and authorization.',
-      'Content management dashboards for managing articles and categories.',
+      "A technical blogging platform dedicated to publishing and exploring content related to Artificial Intelligence, Machine Learning, Deep Learning, and Data Science, complete with category discovery, search, authentication, and management dashboards.",
+    highlights: [
+      "Category-based discovery and full-text search across AI & Data Science articles.",
+      "User authentication, authorization, and editorial content management dashboards.",
     ],
-    technologies: ['Python', 'Django', 'SQLite', 'JavaScript', 'Bootstrap', 'HTML5', 'CSS3', 'PythonAnywhere'],
-    liveDemoUrl: 'https://alwin1996.pythonanywhere.com/',
-    githubUrl: 'https://github.com/AlwinVJ/machinequest',
+    stack: ["Python", "Django", "SQLite", "JavaScript", "Bootstrap", "HTML5", "CSS3", "PythonAnywhere"],
+    image: "",
+    github: "https://github.com/AlwinVJ/machinequest",
+    demo: "https://alwin1996.pythonanywhere.com/",
   },
   {
-    id: 'eda-with-python',
-    title: 'EDA with Python — Interactive Data Science Learning Platform',
-    category: 'Interactive Educational Platform',
+    id: "PRJ-003",
+    domain: "Interactive Educational Platform",
+    title: "EDA with Python — Interactive Data Science Learning Platform",
     description:
-      'An interactive educational platform designed to teach Exploratory Data Analysis and Data Preprocessing through structured learning resources, datasets, visualizations, and practical projects.',
-    features: [
-      '**Eddie — AI Learning Assistant:** An integrated AI chatbot that provides context-aware answers and explanations based on the content of the EDA learning platform.',
-      'Structured learning content covering EDA and data preprocessing.',
-      'Explore missing values, outliers, distributions, correlation, and feature engineering.',
-      'Learn through guided explanations, datasets, visualization references, and hands-on projects.',
+      "An interactive educational platform designed to teach Exploratory Data Analysis and Data Preprocessing through structured learning resources, datasets, visualizations, and practical projects.",
+    highlights: [
+      "Eddie — AI Learning Assistant: Integrated AI chatbot answering questions from website page content with contextual EDA explanations.",
+      "Guided modules covering missing values, outliers, distributions, correlation, and feature engineering.",
     ],
-    technologies: ['TypeScript', 'React', 'TanStack Router', 'TanStack Start', 'Tailwind CSS', 'Vite', 'GitHub Pages'],
-    liveDemoUrl: 'https://alwinvj.github.io/eda-with-python/',
-    githubUrl: 'https://github.com/AlwinVJ/eda-with-python',
+    stack: ["TypeScript", "React", "TanStack Router", "TanStack Start", "Tailwind CSS", "Vite", "GitHub Pages"],
+    image: "",
+    github: "https://github.com/AlwinVJ/eda-with-python",
+    demo: "https://alwinvj.github.io/eda-with-python/",
   },
 ];
