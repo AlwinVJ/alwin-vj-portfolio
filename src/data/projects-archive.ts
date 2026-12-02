@@ -1,6 +1,8 @@
 import aideoPreview from "@/assets/projects/aideo-preview.png";
+import dsaPythonPreview from "@/assets/projects/dsa-python-preview.jpg";
 import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
 import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+import mlLabsPreview from "@/assets/projects/ml-labs-preview.jpg";
 
 export const PROJECT_CATEGORIES = [
   "Computer Vision",
@@ -25,7 +27,7 @@ export type ArchiveProject = {
   github: string;
   /** Leave empty when there is no live demo. */
   demo: string;
-  featured?: boolean;
+  hideTelemetryOverlay?: boolean;
 };
 
 export const ARCHIVE_PROJECTS: ArchiveProject[] = [
@@ -39,7 +41,6 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     image: aideoPreview,
     github: "https://github.com/AlwinVJ/videoeditor",
     demo: "https://videoeditor-bg.streamlit.app/",
-    featured: true,
   },
   {
     id: "PRJ-002",
@@ -51,7 +52,6 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     image: machinequestPreview,
     github: "https://github.com/AlwinVJ/machinequest",
     demo: "https://alwin1996.pythonanywhere.com/",
-    featured: true,
   },
   {
     id: "PRJ-003",
@@ -60,7 +60,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     description:
       "An interactive educational platform teaching Exploratory Data Analysis and Data Preprocessing across missing values, outliers, distributions, correlation, and feature engineering through structured guides and visualizations.",
     highlight:
-      "Eddie — AI Learning Assistant: Integrated AI chatbot providing context-aware answers and explanations grounded in each page's EDA content.",
+      "Eddie — AI Learning Assistant: Context-aware answers and explanations grounded in each page's EDA content.",
     stack: ["TypeScript", "React", "TanStack Router", "TanStack Start", "Tailwind CSS", "Vite", "GitHub Pages"],
     image: edaPythonPreview,
     github: "https://github.com/AlwinVJ/eda-with-python",
@@ -68,24 +68,44 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
   },
   {
     id: "PRJ-004",
-    title: "Machine Learning Lab — Interactive ML Algorithm Playground",
+    title: "Machine Learning Interactive Learning Lab",
     category: "Machine Learning",
     description:
-      "Interactive learning lab and visual documentation covering Regression, Classification, Boosting, K-Means Clustering, Hierarchical Clustering, and Random Forest.",
-    stack: ["Regression", "Classification", "Boosting", "K-Means", "Hierarchical Clustering", "Random Forest"],
-    image: "",
+      "An interactive educational platform designed to make machine learning concepts easier to understand through practical implementations, mathematical explanations, visualizations, and hands-on experimentation.",
+    highlight:
+      "Covers Regression, Classification, Boosting, K-Means, Hierarchical Clustering, DBSCAN, and Random Forest.",
+    stack: [
+      "Machine Learning",
+      "Artificial Intelligence",
+      "Data Visualization",
+      "Educational Technology",
+      "Regression & Boosting",
+      "Clustering & Random Forest",
+    ],
+    image: mlLabsPreview,
     github: "",
     demo: "https://alwinvj.github.io/machine-learning-labs/",
+    hideTelemetryOverlay: true,
   },
   {
     id: "PRJ-005",
-    title: "DSA with Python — Interactive Algorithms & Data Structures",
+    title: "DSA Interactive Learning Platform",
     category: "AI Systems",
     description:
-      "Structured interactive learning lab covering Arrays, Linked Lists, Stacks, Queues, Hash Tables, Trees, Graphs, Sorting Algorithms, and Searching Algorithms in Python.",
-    stack: ["Python", "Arrays & Linked Lists", "Stacks & Queues", "Hash Tables", "Trees & Graphs", "Sorting & Searching"],
-    image: "",
+      "An interactive learning environment focused on understanding data structures and algorithms through visual explanations, practical Python implementations, algorithmic complexity analysis, and step-by-step demonstrations.",
+    highlight:
+      "12+ Python modules covering Arrays, Linked Lists, Stacks, Queues, Hash Tables, Trees, Graphs, Heaps, Tries, Searching, and Sorting.",
+    stack: [
+      "Python",
+      "Data Structures",
+      "Algorithms",
+      "Computer Science Education",
+      "Complexity Analysis",
+      "Interactive Visualizations",
+    ],
+    image: dsaPythonPreview,
     github: "",
     demo: "https://interactive-python-dsa.vercel.app/",
+    hideTelemetryOverlay: true,
   },
 ];
