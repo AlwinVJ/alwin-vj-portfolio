@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
-import { ArrowUpRight, Github, Globe, Linkedin, Mail, Send } from "lucide-react";
+import { FiGithub } from "react-icons/fi";
+import { ArrowUpRight, Globe, Mail, Send } from "lucide-react";
+import { DiCode } from "react-icons/di";
+import { FaXTwitter, FaLinkedinIn, } from 'react-icons/fa6';
 import { buildGmailComposeUrl, CONTACT_INFO } from "@/data/contact";
 import { PROFILE } from "@/data/profile";
 import { BBox, SectionHeader } from "./primitives";
@@ -23,19 +26,31 @@ const LINKS = [
     label: CONTACT_INFO.linkedin.label,
     value: CONTACT_INFO.linkedin.value,
     href: CONTACT_INFO.linkedin.href,
-    icon: Linkedin,
+    icon: FaLinkedinIn,
   },
   {
     label: CONTACT_INFO.github.label,
     value: CONTACT_INFO.github.value,
     href: CONTACT_INFO.github.href,
-    icon: Github,
+    icon: FiGithub,
   },
   {
     label: CONTACT_INFO.twitter.label,
     value: CONTACT_INFO.twitter.value,
     href: CONTACT_INFO.twitter.href,
+    icon: FaXTwitter,
+  },
+  {
+    label: CONTACT_INFO.learninglab.label,
+    value: CONTACT_INFO.learninglab.value,
+    href: CONTACT_INFO.learninglab.href,
     icon: Globe,
+  },
+  {
+    label: CONTACT_INFO.dsa.label,
+    value: CONTACT_INFO.dsa.value,
+    href: CONTACT_INFO.dsa.href,
+    icon: DiCode,
   },
 ] as const;
 

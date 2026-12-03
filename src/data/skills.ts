@@ -22,7 +22,7 @@ export const SKILL_CATEGORIES: SkillCategoryItem[] = [
     code: "MOD-01",
     title: "Languages",
     iconKey: "languages",
-    skills: ["Python", "SQL", "JavaScript", "TypeScript", "HTML", "CSS"],
+    skills: ["Python", "SQL", "JavaScript", "TypeScript","Dart", "HTML", "CSS"],
   },
   {
     code: "MOD-02",
@@ -49,7 +49,6 @@ export const SKILL_CATEGORIES: SkillCategoryItem[] = [
       "Llama",
       "LangChain",
       "LangGraph",
-      "RAG",
       "ChromaDB",
       "Ollama",
     ],
@@ -133,7 +132,7 @@ export const SKILL_CATEGORIES: SkillCategoryItem[] = [
     iconKey: "architecture",
     skills: [
       "System Design (HLD & LLD)",
-      "Retrieval-Augmented Generation (RAG)",
+      "RAG",
       "Agentic AI & Multi-Agent Systems",
       "Model Serving & Inference Architecture",
       "Multimodal AI Architecture (Vision-Language Models)",

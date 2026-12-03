@@ -15,6 +15,16 @@ export const CONTACT_INFO = {
     value: "x.com/alwinvj",
     href: "https://x.com/AlwinVJ5",
   },
+  learninglab: {
+    label: "Machine Learning Labs",
+    value: "machine-learning-labs",
+    href: "https://alwinvj.github.io/machine-learning-labs/",
+  },
+  dsa: {
+    label: "DSA with Python",
+    value: "dsa-interactive-learning",
+    href: "https://interactive-python-dsa.vercel.app/",
+  },
 } as const;
 
 export function buildGmailComposeUrl(subject?: string, body?: string): string {
