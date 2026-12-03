@@ -23,7 +23,7 @@ export function Projects() {
                   i % 2 !== 0 && "lg:[&>*:first-child]:order-2",
                 )}
               >
-                <div className="group relative aspect-[16/9] overflow-hidden border border-primary/30 bg-[#060d14] shadow-[0_0_32px_-16px_rgba(53,221,235,0.22)] transition-colors duration-300 hover:border-primary/70">
+                <div className="group relative aspect-video overflow-hidden border border-primary/30 bg-[#060d14] shadow-[0_0_32px_-16px_rgba(53,221,235,0.22)] transition-colors duration-300 hover:border-primary/70">
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
                   {p.image ? (
                     <img

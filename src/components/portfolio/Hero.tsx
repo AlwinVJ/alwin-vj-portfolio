@@ -240,7 +240,7 @@ export function Hero() {
               href="#contact"
               className="inline-flex items-center gap-2 border border-primary/40 bg-background/60 px-6 py-3 font-mono text-sm uppercase tracking-wider transition-colors hover:border-primary hover:text-primary"
             >
-              Contact Me <Mail className="size-4" />
+              Contact Me <Mail className="size-5" />
             </a>
           </div>
           <div className="mt-12 grid max-w-md grid-cols-3 gap-4 font-mono text-[10px] uppercase text-muted-foreground">
