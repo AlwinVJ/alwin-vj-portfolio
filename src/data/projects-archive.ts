@@ -1,6 +1,8 @@
 import aideoPreview from "@/assets/projects/aideo-preview.png";
 import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
 import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+import mentalHealthScorePreview from "@/assets/projects/mental-health-score-preview.png"
+import creditRiskAssessPreview from "@/assets/projects/credit-risk-assessment-preview.png"
 
 export const PROJECT_CATEGORIES = [
   "Computer Vision",
@@ -63,5 +65,31 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     image: edaPythonPreview,
     github: "https://github.com/AlwinVJ/eda-with-python",
     demo: "https://alwinvj.github.io/eda-with-python/",
+  },
+  {
+    id: "PRJ-004",
+    title: "Mental Health Signal Predictor",
+    category: "Machine Learning",
+    description:
+      "A machine learning application that predicts student mental health scores (0–10) using lifestyle, digital usage, academic, and stress-related factors.",
+    highlight:
+      "Real-time mental health score predictions through a web interface.",
+    stack: ["Python", "Scikit-learn", "Pandas", "FastAPI", "JavaScript", "React", "CSS", "Vite", "Render",],
+    image: mentalHealthScorePreview,
+    github: "https://github.com/AlwinVJ/Mental-Health-Score.git",
+    demo: "https://mental-health-score-mbgd.onrender.com/",
+  },
+  {
+    id: "PRJ-005",
+    title: "CredWise",
+    category: "Machine Learning",
+    description:
+      "A production-ready, full-stack Machine Learning application for consumer credit risk assessment.",
+    highlight:
+      "Real-time credit risk assessment through a web interface.",
+    stack: ["Python", "Scikit-learn", "Pandas", "FastAPI", "JavaScript", "React", "CSS", "Vite", "Render",],
+    image: creditRiskAssessPreview,
+    github: "https://github.com/AlwinVJ/Credit-Risk-Assessment.git",
+    demo: "https://credit-risk-assessment-5cnu.onrender.com/",
   },
 ];
