@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Github, ImageIcon } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { ProjectImageCard } from "@/components/portfolio/ProjectImageCard";
 import { BBox, Reveal } from "@/components/portfolio/primitives";
 import { PROFILE } from "@/data/profile";
 import { ARCHIVE_PROJECTS, PROJECT_CATEGORIES, type ArchiveProject } from "@/data/projects-archive";
@@ -15,76 +16,6 @@ export const Route = createFileRoute("/projects")({
   },
   component: ProjectsPage,
 });
-
-function ProjectLinks({ p }: { p: ArchiveProject }) {
-  const base =
-    "inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors";
-  return (
-    <div className="mt-4 flex flex-wrap gap-2.5 pt-1">
-      {p.github ? (
-        <a
-          href={p.github}
-          target="_blank"
-          rel="noreferrer"
-          className={cn(base, "border border-border hover:border-primary hover:text-primary")}
-        >
-          <Github className="size-3.5" /> Repository
-        </a>
-      ) : (
-        <span
-          className={cn(base, "border border-dashed border-border text-muted-foreground")}
-          aria-disabled="true"
-        >
-          <Github className="size-3.5" /> Repo soon
-        </span>
-      )}
-      {p.demo && (
-        <a
-          href={p.demo}
-          target="_blank"
-          rel="noreferrer"
-          className={cn(
-            base,
-            "bg-primary text-primary-foreground transition-transform hover:-translate-y-0.5",
-          )}
-        >
-          <ExternalLink className="size-3.5" /> Live Demo
-        </a>
-      )}
-    </div>
-  );
-}
-
-function Thumb({ p }: { p: ArchiveProject }) {
-  return (
-    <div className="group/t relative aspect-[16/9] overflow-hidden border border-primary/25 bg-[#060d14] transition-colors duration-300 group-hover:border-primary/60">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
-      {p.image ? (
-        <img
-          src={p.image}
-          alt={p.title}
-          loading="lazy"
-          className={cn(
-            "relative h-full w-full object-contain transition-transform duration-500 group-hover/t:scale-[1.02]",
-            p.hideTelemetryOverlay ? "p-2.5" : "px-2.5 pb-3.5 pt-7",
-          )}
-        />
-      ) : (
-        <div className="relative flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
-          <ImageIcon className="size-7 stroke-1" />
-          <span className="font-mono text-[10px] uppercase tracking-widest">[ Thumbnail ]</span>
-        </div>
-      )}
-      {!p.hideTelemetryOverlay && (
-        <BBox
-          label={p.category.toLowerCase()}
-          className="pointer-events-none absolute inset-x-2.5 bottom-2.5 top-7 opacity-70 transition-all duration-500 group-hover/t:inset-x-2 group-hover/t:bottom-2 group-hover/t:opacity-100"
-        />
-      )}
-      <span className="absolute bottom-1 right-2.5 font-mono text-[10px] text-muted-foreground">{p.id}</span>
-    </div>
-  );
-}
 
 function Stack({ items }: { items: string[] }) {
   return (
@@ -101,24 +32,34 @@ function Stack({ items }: { items: string[] }) {
 function CompactProjectCard({ project }: { project: ArchiveProject }) {
   return (
     <article className="group flex h-full min-w-0 flex-col border border-border/80 bg-card/30 p-4 transition-colors duration-200 hover:border-primary/50 hover:bg-card/55">
-      <Thumb p={project} />
-      <p className="mt-4 font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
-        {project.category}
-      </p>
-      <h2 className="mt-1.5 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
-        {project.title}
-      </h2>
-      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-        {project.description}
-      </p>
-      {project.highlight && (
-        <p className="mt-2.5 line-clamp-2 border-l-2 border-primary pl-2.5 text-xs leading-relaxed text-foreground/85">
-          {project.highlight}
+      <ProjectImageCard
+        id={project.id}
+        typeLabel={project.category}
+        title={project.title}
+        image={project.image}
+        github={project.github}
+        demo={project.demo}
+        placeholderText="[ Thumbnail ]"
+        compact
+      />
+      <div data-project-info={project.id} className="flex min-w-0 flex-1 flex-col">
+        <p className="mt-4 font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
+          {project.category}
         </p>
-      )}
-      <div className="mt-auto pt-1">
-        <Stack items={project.stack} />
-        <ProjectLinks p={project} />
+        <h2 className="mt-1.5 line-clamp-2 text-lg font-semibold leading-snug tracking-tight">
+          {project.title}
+        </h2>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+        {project.highlight && (
+          <p className="mt-2.5 line-clamp-2 border-l-2 border-primary pl-2.5 text-xs leading-relaxed text-foreground/85">
+            {project.highlight}
+          </p>
+        )}
+        <div className="mt-auto pt-1">
+          <Stack items={project.stack} />
+        </div>
       </div>
     </article>
   );
