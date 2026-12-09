@@ -1,6 +1,6 @@
 import aideoPreview from "@/assets/projects/aideo-preview.png";
 import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
-import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+import machinequestPreview from "@/assets/projects/machinequest-preview.png"
 import mentalHealthScorePreview from "@/assets/projects/mental-health-score-preview.png"
 import creditRiskAssessPreview from "@/assets/projects/credit-risk-assessment-preview.png"
 import resumeanalyzerPreview from "@/assets/projects/resume-analyzer-preview.png"

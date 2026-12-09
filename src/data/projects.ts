@@ -1,6 +1,6 @@
 import aideoPreview from "@/assets/projects/aideo-preview.png";
 import resumeanalyzerPreview from "@/assets/projects/resume-analyzer-preview.png";
-import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
+import machinequestPreview from "@/assets/projects/machinequest-preview.png";
 
 export interface FeaturedProject {
   id: string;
