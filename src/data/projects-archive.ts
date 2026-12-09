@@ -3,6 +3,7 @@ import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
 import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
 import mentalHealthScorePreview from "@/assets/projects/mental-health-score-preview.png"
 import creditRiskAssessPreview from "@/assets/projects/credit-risk-assessment-preview.png"
+import resumeanalyzerPreview from "@/assets/projects/resume-analyzer-preview.png"
 
 export const PROJECT_CATEGORIES = [
   "Computer Vision",
@@ -55,6 +56,17 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
   },
   {
     id: "PRJ-003",
+    title: "Resume Analyzer - ATS & Candidate Intelligence",
+    category: "Full Stack / AI Platform",
+    description:
+      "An AI-powered recruitment platform that screens resumes against job descriptions using semantic search, hybrid retrieval, and AI-driven candidate insights.",
+    stack: ["Python", "FastAPI", "Scikit-learn", "PyTorch", "Sentence Transformers", "FAISS", "Groq API", "Docker", "Vercel", "Render", "BackBlaze",],
+    image: resumeanalyzerPreview,
+    github: "https://github.com/AlwinVJ/resume_analyzer.git",
+    demo: "https://resume-analyzer-ten-smoky.vercel.app/",
+  },
+  {
+    id: "PRJ-004",
     title: "EDA with Python — Interactive Data Science Learning Platform",
     category: "Interactive Educational Platform",
     description:
@@ -67,7 +79,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     demo: "https://alwinvj.github.io/eda-with-python/",
   },
   {
-    id: "PRJ-004",
+    id: "PRJ-005",
     title: "Mental Health Signal Predictor",
     category: "Machine Learning",
     description:
@@ -80,7 +92,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     demo: "https://mental-health-score-mbgd.onrender.com/",
   },
   {
-    id: "PRJ-005",
+    id: "PRJ-006",
     title: "CredWise",
     category: "Machine Learning",
     description:

@@ -1,5 +1,5 @@
 import aideoPreview from "@/assets/projects/aideo-preview.png";
-import edaPythonPreview from "@/assets/projects/eda-python-preview.png";
+import resumeanalyzerPreview from "@/assets/projects/resume-analyzer-preview.png";
 import machinequestPreview from "@/assets/projects/machinequest-preview.jpg";
 
 export interface FeaturedProject {
@@ -48,17 +48,18 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   },
   {
     id: "PRJ-003",
-    domain: "Interactive Educational Platform",
-    title: "EDA with Python — Interactive Data Science Learning Platform",
+    domain: "Full Stack / AI Platform",
+    title: "Resume Analyzer - ATS & Candidate Intelligence",
     description:
-      "An interactive educational platform designed to teach Exploratory Data Analysis and Data Preprocessing through structured learning resources, datasets, visualizations, and practical projects.",
-    highlights: [
-      "Eddie — AI Learning Assistant: Integrated AI chatbot answering questions from website page content with contextual EDA explanations.",
-      "Guided modules covering missing values, outliers, distributions, correlation, and feature engineering.",
-    ],
-    stack: ["TypeScript", "React", "TanStack Router", "TanStack Start", "Tailwind CSS", "Vite", "GitHub Pages"],
-    image: edaPythonPreview,
-    github: "https://github.com/AlwinVJ/eda-with-python",
-    demo: "https://alwinvj.github.io/eda-with-python/",
+      "An AI-powered recruitment platform that screens resumes against job descriptions using semantic search, hybrid retrieval, and AI-driven candidate insights.",
+    highlights:  [
+        "AI-powered resume screening with intelligent candidate ranking based on job description relevance.",
+        "Automated skill extraction and experience analysis to identify candidate strengths and skill gaps.",
+        "Semantic search powered by embeddings and hybrid retrieval for accurate candidate matching."
+      ],
+    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Python", "FastAPI", "Scikit-learn", "PyTorch", "Sentence Transformers", "FAISS", "Groq API", "Docker", "Vercel", "Render", "Cloudflare R2", "Git", "GitHub"],
+    image: resumeanalyzerPreview,
+    github: "https://github.com/AlwinVJ/resume_analyzer.git",
+    demo: "https://resume-analyzer-ten-smoky.vercel.app/",
   },
 ];
