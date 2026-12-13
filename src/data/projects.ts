@@ -26,10 +26,10 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       "Adjustable background blur intensity and custom image or white backdrop replacement.",
       "Interactive video preview and download with audio track preservation.",
     ],
-    stack: ["Python", "Streamlit", "OpenCV", "MediaPipe", "NumPy", "FFmpeg", "Streamlit Cloud"],
+    stack: ["Python", "Streamlit", "OpenCV", "MediaPipe", "NumPy", "FFmpeg", "Docker"],
     image: aideoPreview,
     github: "https://github.com/AlwinVJ/videoeditor",
-    demo: "https://videoeditor-bg.streamlit.app/",
+    demo: "https://aideo-seven.vercel.app/",
   },
   {
     id: "PRJ-002",
