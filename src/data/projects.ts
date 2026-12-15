@@ -49,7 +49,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     id: "PRJ-003",
     domain: "Full Stack / AI Platform",
-    title: "Resume Analyzer - ATS & Candidate Intelligence",
+    title: "ResuLens - See Beyond the Resume",
     description:
       "An AI-powered recruitment platform that screens resumes against job descriptions using semantic search, hybrid retrieval, and AI-driven candidate insights.",
     highlights:  [
