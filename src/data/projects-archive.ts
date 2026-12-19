@@ -67,7 +67,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
   },
   {
     id: "PRJ-004",
-    title: "EDA with Python — Interactive Data Science Learning Platform",
+    title: "The Data Journal — EDA-with-python",
     category: "Interactive Educational Platform",
     description:
       "An interactive educational platform teaching Exploratory Data Analysis and Data Preprocessing across missing values, outliers, distributions, correlation, and feature engineering through structured guides and visualizations.",
